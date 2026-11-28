@@ -5,6 +5,8 @@ import { modeFor, useDrift, useIdle } from './hooks/useMode.js'
 import { NightScreen } from './components/NightScreen.jsx'
 import { LevelUp } from './components/LevelUp.jsx'
 import { CommandBanner, Header, McpLog } from './components/Header.jsx'
+import { useReminders } from './hooks/useReminders.js'
+import { ReminderBanner } from './components/ReminderBanner.jsx'
 import { QuickBar } from './components/QuickBar.jsx'
 import { Settings } from './components/Settings.jsx'
 import { ViewSwitch } from './components/ViewSwitch.jsx'
@@ -79,6 +81,7 @@ export default function App() {
   const style = stage.on ? { zoom: stage.s, width: stage.w, height: stage.h } : undefined
   const mode = modeFor(os.now, new URLSearchParams(location.search).get('mode'))
   const [settings, setSettings] = useState(false)
+  const rem = useReminders(os)
   const idle = useIdle()
   const drift = useDrift(idle, os.now)
   return (
@@ -104,7 +107,8 @@ export default function App() {
         {!stage.on && <div className="no-print"><McpLog whoop={os.whoop} os={os} /></div>}
         <RoomPanel os={os} />
         <QuickBar os={os} />
-        {settings && <Settings os={os} onClose={() => setSettings(false)} />}
+        <ReminderBanner items={rem.banners} onDismiss={rem.dismiss} />
+        {settings && <Settings os={os} rem={rem} onClose={() => setSettings(false)} />}
         {mode === 'night' && <NightScreen os={os} />}
         <LevelUp info={os.levelUp} onDone={os.dismissLevelUp} />
       </div>

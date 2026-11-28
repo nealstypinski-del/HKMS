@@ -6,7 +6,7 @@ import { Btn, Field, Glass } from './ui.jsx'
 const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j })
 
 /** Einstellungen: Ziel, Aktiv-kcal, Handy-Link/QR, Export/Import, Backups, Reset. */
-export function Settings({ os, onClose }) {
+export function Settings({ os, rem, onClose }) {
   const [info, setInfo] = useState(null)
   const [target, setTarget] = useState(String(os.target))
   const [msg, setMsg] = useState('')
@@ -43,6 +43,20 @@ export function Settings({ os, onClose }) {
           <label className="flex flex-col gap-1 text-xs text-white/75">Aktivverbrauch: {fmt(os.activeKcal)} kcal
             <input type="range" min={1000} max={3200} step={50} value={os.activeKcal} onChange={(e) => os.actions.setActiveKcal(+e.target.value)} />
           </label>
+        </Glass>
+
+        <Glass title="Erinnerungen (nur dieses Gerät)" accent={COLORS.amber}>
+          <div className="flex flex-col gap-2 text-sm text-white/85">
+            {[['on', 'Erinnerungen als Banner (Blockstart, Wasser, Curfew 21:30, Pharma fällig)'], ['sound', 'Signalton'], ['speech', 'Sprachansage']].map(([k, l]) => (
+              <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={rem.prefs[k]} onChange={(e) => rem.setPrefs({ ...rem.prefs, [k]: e.target.checked })} className="size-4" />{l}</label>
+            ))}
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={rem.prefs.notify} disabled={!window.isSecureContext} className="size-4"
+                onChange={async (e) => { const on = e.target.checked && (Notification.permission === 'granted' || (await Notification.requestPermission()) === 'granted'); rem.setPrefs({ ...rem.prefs, notify: on }) }} />
+              Browser-Benachrichtigung {window.isSecureContext ? '' : '(nur über localhost/HTTPS – auf dem Handy per http://IP nicht möglich)'}
+            </label>
+          </div>
+          <p className="text-[11px] text-white/55">Ton und Sprache sind nachts und im Dimm-Modus stumm. Ruhezeit 22:00–05:30.</p>
         </Glass>
 
         <Glass title="Handy & Health-Export" accent={COLORS.emerald}>

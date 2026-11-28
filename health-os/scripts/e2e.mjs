@@ -89,6 +89,16 @@ try {
     await c.close()
   })
 
+  await test('Erinnerung: Banner zur Blockzeit, nur einmal je Tag', async () => {
+    const c = await newCtx()
+    const p = await c.newPage()
+    await p.goto(`${BASE}/?t=06:05`); await p.waitForTimeout(2500)
+    assert.ok((await p.getByRole('status').filter({ hasText: 'Block 1' }).count()) === 1, 'Banner Block 1 fehlt')
+    await p.reload(); await p.waitForTimeout(2500)
+    assert.equal(await p.getByRole('status').filter({ hasText: 'Block 1' }).count(), 0, 'Banner kam erneut')
+    await c.close()
+  })
+
   await test('LAN-Zugriff ohne Token → 401, mit Token → 200', async (t) => {
     const ip = Object.values(networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address
     if (!ip) return console.log('    (keine LAN-Adresse, übersprungen)')

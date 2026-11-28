@@ -65,3 +65,7 @@ Zielgewicht, Aktiv-kcal, Handy-Link mit QR-Code, Health-Export-Adresse + Token, 
 Der Server sichert `data/state.json` stündlich nach `data/backups/state-<Tag>.json` (14 Tage); Import und Wiederherstellen legen vorher selbst ein Backup an.
 
 Zeitstempel mit Offset ≠ 0 (z. B. `+0100`) gelten als Handy-Lokaltag; `Z`/`+0000` wird in die Zeitzone des PCs umgerechnet (`"timezone": "Europe/Berlin"` in `whoop-mcp.config.json` überschreibt). Kommt tagsüber (06–22 Uhr) länger als 6 Std nichts, zeigt die Kopfzeile „HEALTH ⚠ SEIT n STD“.
+
+## Erinnerungen
+Pro Gerät (⚙ → Erinnerungen): Banner zu Blockstarts (06:00 / 13:30 / 17:30, nur wenn offen), Wasser-Takt (alle 90 Min, wenn hinter dem Soll-Pfad), Curfew 21:30 und fälliger Pharma-Gabe (aus deinem Protokoll, 08:00). Optional Signalton und Sprachansage; nachts/gedimmt stumm.
+**Browser-Benachrichtigungen** erlauben Browser nur über `localhost` oder HTTPS – auf dem Handy per `http://<PC-IP>` geht daher nur Banner/Ton/Sprache.
