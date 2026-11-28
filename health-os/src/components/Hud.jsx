@@ -42,7 +42,7 @@ export function KfaCompact({ os }) {
   const { weight, measure, bf, actions } = os
   return (
     <Glass title="KFA-Rechner" source="MODELL" aside={`Magermasse ${fmt(bf.leanKg, 1)} kg`} accent={COLORS.yellow}>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Field label="Bauch (Nabel)" unit="cm" value={measure.waist} onChange={(v) => actions.setMeasure({ waist: parseFloat(v) || 0 })} />
         <Tile label="Gewicht" value={`${fmt(weight, 1)} kg`} />
         <Tile label="Körperfett" value={`${fmt(bf.use, 1)} %`} color={COLORS.yellow} />

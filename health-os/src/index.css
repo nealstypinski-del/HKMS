@@ -86,3 +86,9 @@ input[type='range'] { accent-color: #00f0ff; }
   .levelup { opacity: 1; }
 }
 @media print { .levelup, .fx-burst { display: none !important; } }
+
+/* ── Handy: Touch-Ziele ≥ 44 px ── */
+@media (max-width: 767px) {
+  button, [role='tab'], input:not([type='range']):not([type='file']):not([type='checkbox']), select { min-height: 44px; }
+  button, [role='tab'] { min-width: 44px; }
+}

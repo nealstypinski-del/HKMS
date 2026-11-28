@@ -63,7 +63,7 @@ export function Gauntlet({ os, compact = false, controls = true }) {
         </p>
       )}
       {controls && <div className="flex flex-wrap gap-2">
-        <input type="number" value={inp} onChange={(e) => setInp(e.target.value)} className="mono w-24 rounded-xl border border-white/15 bg-black/30 px-2.5 py-1.5 text-sm outline-none focus:border-cyan" aria-label="Schritte hinzufügen" />
+        <input type="number" value={inp} onChange={(e) => setInp(e.target.value)} className="mono w-24 min-w-[5rem] rounded-xl border border-white/15 bg-black/30 px-2.5 py-1.5 text-sm outline-none focus:border-cyan" aria-label="Schritte hinzufügen" />
         <Btn onClick={() => actions.addSteps(Math.round(Number(inp)) || 0)}>+ Schritte</Btn>
         <Btn onClick={() => actions.addSteps(-1000)}>−1.000</Btn>
         <Btn onClick={() => actions.addSteps(1000)}>+1.000</Btn>
