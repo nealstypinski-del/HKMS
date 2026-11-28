@@ -1,0 +1,80 @@
+// "npm run e2e": startet den Server mit leerem Testordner und prüft den Sync im echten Browser.
+// Browser: PW_CHROMIUM=<Pfad zu chrome> oder einmalig "npx playwright-core install chromium".
+import { spawn, spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { networkInterfaces, tmpdir } from 'node:os'
+import { join } from 'node:path'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+
+const PORT = 18000 + Math.floor(Math.random() * 1000)
+const BASE = `http://localhost:${PORT}`
+const dir = mkdtempSync(join(tmpdir(), 'nhos-e2e-'))
+if (!existsSync('dist/index.html')) spawnSync('npx', ['vite', 'build'], { stdio: 'inherit', shell: process.platform === 'win32' })
+
+const srv = spawn('node', ['server/index.mjs'], { env: { ...process.env, PORT: String(PORT), HEALTH_OS_DATA: dir, WHOOP_MCP_CONFIG: join(dir, 'none.json') }, stdio: 'ignore' })
+const state = async () => (await fetch(`${BASE}/api/state`)).json()
+const put = (key, v, ts) => fetch(`${BASE}/api/state/${key}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v, ts }) })
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+let browser, failed = 0
+const test = async (name, fn) => { try { await fn(); console.log(`  ✓ ${name}`) } catch (e) { failed++; console.log(`  ✗ ${name}\n    ${e.message}`) } }
+const page = async (ctx, q = '') => { const p = await ctx.newPage(); await p.goto(`${BASE}/?t=12:20${q}`); await p.waitForTimeout(2500); return p }
+const newCtx = () => browser.newContext({ viewport: { width: 1938, height: 811 } })
+const sendWeight = async (p, kg) => { await p.locator('input[type=number]').first().fill(String(kg)); await p.getByRole('button', { name: 'Senden' }).click() }
+
+try {
+  for (let i = 0; i < 50 && !(await fetch(`${BASE}/api/state`).then((r) => r.ok, () => false)); i++) await sleep(200)
+  const old = Date.now() - 10000
+  const days = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`2026-09-${String(i + 1).padStart(2, '0')}`, { steps: 20000 + i, kcal: 1300 }]))
+  const ledger = { 'steps:2026-09-01': 900, 'cf:2026-09-02': 400 }
+  const pharma = [{ id: '1', date: '2026-10-01', ui: 45, note: 'x' }]
+  for (const [k, v] of [['days', days], ['xpLedger', ledger], ['pharmaLog', pharma], ['weight', 131]]) await put(k, v, old)
+
+  browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined })
+  console.log('\nSync-E2E\n')
+
+  await test('fünf frische Geräte überschreiben keine Serverdaten (Bug 29.10.)', async () => {
+    for (let i = 0; i < 5; i++) { const c = await newCtx(); await page(c); await c.close() }
+    const s = await state()
+    for (const k of Object.keys(days)) assert.deepEqual(s.days.v[k], days[k], `Tag ${k} verändert/verloren`)
+    for (const [k, v] of Object.entries(ledger)) assert.equal(s.xpLedger.v[k], v, `XP ${k}`)
+    assert.deepEqual(s.pharmaLog.v, pharma)
+    assert.equal(s.weight.v, 131)
+  })
+
+  await test('zwei Seiten synchronisieren live (SSE)', async () => {
+    const [ca, cb] = [await newCtx(), await newCtx()]
+    const [a, b] = [await page(ca), await page(cb)]
+    await sendWeight(a, 129.3)
+    await b.waitForFunction(() => document.body.innerText.includes('129,3'), null, { timeout: 5000 })
+    await ca.close(); await cb.close()
+  })
+
+  await test('offline: Badge LOKAL, Eingabe bleibt und wird nachgeschoben', async () => {
+    const c = await newCtx()
+    const p = await c.newPage()
+    await p.route('**/api/**', (r) => r.abort())
+    await p.goto(`${BASE}/?t=12:20&syncRetry=1500`); await p.waitForTimeout(2500)
+    assert.ok((await p.locator('body').innerText()).includes('LOKAL'), 'Badge LOKAL fehlt')
+    await sendWeight(p, 127.7)
+    await p.unroute('**/api/**')
+    await p.waitForFunction(() => !document.body.innerText.includes('LOKAL'), null, { timeout: 8000 })
+    await sleep(500)
+    assert.equal((await state()).weight.v, 127.7, 'Offline-Eingabe nicht auf dem Server')
+    await c.close()
+  })
+
+  await test('LAN-Zugriff ohne Token → 401, mit Token → 200', async (t) => {
+    const ip = Object.values(networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address
+    if (!ip) return console.log('    (keine LAN-Adresse, übersprungen)')
+    const url = `http://${ip}:${PORT}/api/state`
+    assert.equal((await fetch(url)).status, 401)
+    const token = readFileSync(join(dir, 'token.txt'), 'utf8').trim()
+    assert.equal((await fetch(url, { headers: { 'x-token': token } })).status, 200)
+  })
+} finally {
+  await browser?.close(); srv.kill(); await sleep(300); rmSync(dir, { recursive: true, force: true })
+}
+console.log(failed ? `\n${failed} Test(s) fehlgeschlagen\n` : '\nAlle Tests bestanden\n')
+process.exit(failed ? 1 : 0)

@@ -1,5 +1,7 @@
 // Sync-Schicht: localStorage als lokaler Cache, der Server (/api/state + SSE) als gemeinsame Quelle.
 // Last-Write-Wins je Schlüssel (ts = ms). Ohne Server bleibt alles lokal ("LOKAL") und wird später nachgeschoben.
+import { decideSync } from './syncMerge.js'
+
 const NS = 'nhos2076:'
 export const SYNCED = new Set(['weight', 'weightLog', 'dose', 'measure', 'activeKcal', 'xpLedger', 'daily', 'targetKg', 'health', 'days', 'pharmaLog'])
 
@@ -57,7 +59,7 @@ async function push(key) {
 
 function scheduleRetry() {
   if (retry) return
-  retry = setTimeout(() => { retry = null; reconcile() }, 10000)
+  retry = setTimeout(() => { retry = null; reconcile() }, Number(new URLSearchParams(location.search).get('syncRetry')) || 10000)
 }
 
 /** Lokal ↔ Server abgleichen (neuerer Zeitstempel gewinnt, ältere Seite wird überschrieben). */
@@ -66,11 +68,9 @@ async function reconcile() {
     const r = await api('/api/state')
     if (!r.ok) throw new Error(String(r.status))
     const server = await r.json()
-    for (const key of SYNCED) {
-      const s = server[key], l = load(key)
-      if (s && (!l || s.ts > l.ts)) store(key, s.v, s.ts)
-      else if (l && (!s || l.ts > s.ts)) await push(key)
-    }
+    const { pull, push: up } = decideSync(SYNCED, Object.fromEntries([...SYNCED].map((k) => [k, load(k)])), server)
+    for (const key of pull) store(key, server[key].v, server[key].ts)
+    for (const key of up) await push(key)
     setMode('online')
     openEvents()
   } catch { setMode('local'); scheduleRetry() }
