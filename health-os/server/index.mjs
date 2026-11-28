@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url'
 import { createStore, KEY_RE } from './store.mjs'
 import { createWhoop } from './whoop.mjs'
 import { mergeHealth, parseHealthExport } from './healthExport.mjs'
+import { backupNow, listBackups, parseImport, readBackup } from './backup.mjs'
+import QRCode from 'qrcode'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(here, '..')
@@ -34,6 +36,11 @@ const TOKEN = loadToken()
 
 const store = createStore(join(DATA_DIR, 'state.json'))
 const whoop = createWhoop(cfg)
+const STATE_FILE = join(DATA_DIR, 'state.json')
+const BACKUPS = join(DATA_DIR, 'backups')
+const backup = (tag) => { store.flush(); return backupNow(STATE_FILE, BACKUPS, { tag }) }
+backup()
+setInterval(() => backup(), 36e5).unref() // stündlich: Tagesdatei bleibt aktuell, 14 Tage Rotation
 const sse = new Set()
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon', '.woff2': 'font/woff2' }
@@ -103,6 +110,34 @@ const server = http.createServer(async (req, res) => {
       return
     }
 
+    if (url.pathname === '/api/info') {
+      const bases = lanUrls()
+      return json(res, 200, { token: TOKEN, links: bases.map((b) => `${b}/?token=${TOKEN}`), healthExport: bases.map((b) => `${b}/api/health-export`), whoop: await whoop.status(), backups: listBackups(BACKUPS) })
+    }
+    if (url.pathname === '/api/export') {
+      res.setHeader('Content-Disposition', `attachment; filename="health-os-${new Date().toISOString().slice(0, 10)}.json"`)
+      return json(res, 200, store.all())
+    }
+    if (url.pathname === '/api/import' && req.method === 'POST') {
+      const data = parseImport(await readBody(req))
+      backup('vorimport')
+      for (const [k, v] of Object.entries(data)) store.set(k, v, Date.now())
+      return json(res, 200, { ok: true, keys: Object.keys(data) })
+    }
+    if (url.pathname === '/api/backups') return json(res, 200, listBackups(BACKUPS))
+    if (url.pathname === '/api/backups/restore' && req.method === 'POST') {
+      const data = parseImport(readBackup(BACKUPS, String((await readBody(req)).name)))
+      backup('vorrestore')
+      for (const [k, v] of Object.entries(data)) store.set(k, v, Date.now())
+      return json(res, 200, { ok: true, keys: Object.keys(data) })
+    }
+    if (url.pathname === '/api/qr.svg') {
+      const text = String(url.searchParams.get('text') || '').slice(0, 300)
+      if (!text) return json(res, 400, { error: 'text fehlt' })
+      res.setHeader('Content-Type', 'image/svg+xml')
+      return res.end(await QRCode.toString(text, { type: 'svg', margin: 1, color: { dark: '#000000', light: '#ffffff' } }))
+    }
+
     if (url.pathname === '/api/health-export' && req.method === 'POST') {
       const parsed = parseHealthExport(await readBody(req))
       const merged = mergeHealth(store.get('health')?.v, parsed)
@@ -122,7 +157,7 @@ const server = http.createServer(async (req, res) => {
     }
     json(res, 404, { error: 'not found' })
   } catch (e) {
-    json(res, /JSON|Body|Kein "data/.test(String(e.message)) ? 400 : 502, { error: String(e.message || e) })
+    json(res, /JSON|Body|Kein |Ungültig|Keine bekannten/.test(String(e.message)) ? 400 : 502, { error: String(e.message || e) })
   }
 })
 

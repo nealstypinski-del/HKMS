@@ -58,3 +58,7 @@ Das aktuelle Bild wurde per `python3 scripts/crop-hub-art.py <screenshot> public
 - **Uhrzeit überschreiben:** `?t=HH:MM` (z. B. `?t=22:10`).
 - **Level-Up:** einmalig je Gerät beim Anstieg des Levels; wird erst nach dem Server-Abgleich geprüft.
 - Vor dem ersten Server-Abgleich schreibt die App keine abgeleiteten Werte (Snapshot, XP-Ledger), damit ein frisches Gerät Serverdaten nicht überschreibt.
+
+## Einstellungen (⚙ in der Kopfzeile)
+Zielgewicht, Aktiv-kcal, Handy-Link mit QR-Code, Health-Export-Adresse + Token, JSON-Export/-Import, Backups wiederherstellen, Tageswerte zurücksetzen.
+Der Server sichert `data/state.json` stündlich nach `data/backups/state-<Tag>.json` (14 Tage); Import und Wiederherstellen legen vorher selbst ein Backup an.

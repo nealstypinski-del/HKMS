@@ -65,6 +65,18 @@ try {
     await c.close()
   })
 
+  await test('Export → Import stellt Zustand her, legt Backup an, lehnt Fremdformate ab', async () => {
+    const exported = await (await fetch(`${BASE}/api/export`)).json()
+    await put('weight', 100, Date.now())
+    const post = (path, body) => fetch(`${BASE}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    assert.equal((await post('/api/import', exported)).status, 200)
+    assert.equal((await state()).weight.v, exported.weight.v)
+    const backups = await (await fetch(`${BASE}/api/backups`)).json()
+    assert.ok(backups.some((b) => b.endsWith('-vorimport.json')), 'kein Vorimport-Backup')
+    assert.equal((await post('/api/import', { evil: 1 })).status, 400)
+    assert.equal((await post('/api/backups/restore', { name: '../../etc/passwd' })).status, 400)
+  })
+
   await test('LAN-Zugriff ohne Token → 401, mit Token → 200', async (t) => {
     const ip = Object.values(networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address
     if (!ip) return console.log('    (keine LAN-Adresse, übersprungen)')

@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { useHealthOS } from './hooks/useHealthOS.js'
 import { useStage } from './hooks/useStage.js'
 import { modeFor, useDrift, useIdle } from './hooks/useMode.js'
 import { NightScreen } from './components/NightScreen.jsx'
 import { LevelUp } from './components/LevelUp.jsx'
 import { CommandBanner, Header, McpLog } from './components/Header.jsx'
+import { Settings } from './components/Settings.jsx'
 import { ViewSwitch } from './components/ViewSwitch.jsx'
 import { Hub, HubArt } from './components/Hub.jsx'
 import { RoomPanel } from './components/RoomPanel.jsx'
@@ -75,6 +77,7 @@ export default function App() {
   const stage = useStage(os.view)
   const style = stage.on ? { zoom: stage.s, width: stage.w, height: stage.h } : undefined
   const mode = modeFor(os.now, new URLSearchParams(location.search).get('mode'))
+  const [settings, setSettings] = useState(false)
   const idle = useIdle()
   const drift = useDrift(idle, os.now)
   return (
@@ -85,11 +88,11 @@ export default function App() {
             <CommandBanner command={os.command} />
             <Header os={os}>
               <MissionBar os={os} />
-              <ViewSwitch view={os.view} onChange={os.actions.setView} />
+              <ViewSwitch view={os.view} onChange={os.actions.setView} onSettings={() => setSettings(true)} />
             </Header>
           </>
         ) : (
-          <TopBar os={os}><ViewSwitch view={os.view} onChange={os.actions.setView} /></TopBar>
+          <TopBar os={os}><ViewSwitch view={os.view} onChange={os.actions.setView} onSettings={() => setSettings(true)} /></TopBar>
         )}
         {os.view === 'hq' ? <HqView os={os} stage={stage} />
           : os.view === 'history' ? <HistoryView os={os} />
@@ -99,6 +102,7 @@ export default function App() {
           : <AnalyseView os={os} stage={stage} />}
         {!stage.on && <div className="no-print"><McpLog whoop={os.whoop} os={os} /></div>}
         <RoomPanel os={os} />
+        {settings && <Settings os={os} onClose={() => setSettings(false)} />}
         {mode === 'night' && <NightScreen os={os} />}
         <LevelUp info={os.levelUp} onDone={os.dismissLevelUp} />
       </div>

@@ -1,9 +1,9 @@
 // Sync-Schicht: localStorage als lokaler Cache, der Server (/api/state + SSE) als gemeinsame Quelle.
 // Last-Write-Wins je Schlüssel (ts = ms). Ohne Server bleibt alles lokal ("LOKAL") und wird später nachgeschoben.
-import { decideSync } from './syncMerge.js'
+import { SYNCED, decideSync } from './syncMerge.js'
 
 const NS = 'nhos2076:'
-export const SYNCED = new Set(['weight', 'weightLog', 'dose', 'measure', 'activeKcal', 'xpLedger', 'daily', 'targetKg', 'health', 'days', 'pharmaLog'])
+export { SYNCED }
 
 const memo = new Map() // key -> { v, ts }
 const subs = new Map() // key -> Set<fn>
