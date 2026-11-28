@@ -48,9 +48,19 @@ export function useHealthOS() {
   const [view, setView] = usePersistentState('view', 'hq') // 'hq' | 'analyse' (pro Gerät)
   const [days, setDays] = usePersistentState('days', {}) // Tages-Snapshots für Verlauf/Woche
   const [pharmaLog, setPharmaLog] = usePersistentState('pharmaLog', []) // [{ id, date, ui, note }] – reine Erfassung
+  const [healthMeta] = usePersistentState('healthMeta', null) // { at } letzte Health-Lieferung
+  const [weightSrc, setWeightSrc] = usePersistentState('weightSrc', { at: null, auto: false })
   const [health] = usePersistentState('health', {}) // Auto Health Export: { 'YYYY-MM-DD': { steps, activeKcal, restingHr } }
   const syncMode = useSyncMode()
   const hydrated = syncMode !== 'connecting' // vor dem Server-Abgleich keine abgeleiteten Werte schreiben (würde Serverdaten überschreiben)
+  // Gewicht aus Health Auto Export übernehmen: einmal je Messung (weightAt), manuelle Eingabe danach bleibt bis zur nächsten Messung
+  const hw = health[dayKey()]
+  useEffect(() => {
+    if (!hydrated || !hw?.weightKg || hw.weightAt === weightSrc.at || !(hw.weightKg > 60 && hw.weightKg < 250)) return
+    setWeight(hw.weightKg)
+    setWeightLog((l) => ({ ...l, [dayKey()]: hw.weightKg }))
+    setWeightSrc({ at: hw.weightAt, auto: true })
+  }, [hydrated, hw?.weightAt, weightSrc.at]) // eslint-disable-line react-hooks/exhaustive-deps
   const [room, setRoom] = useState(null)
 
   // Whoop-Daten cachen, damit Offline-Start den letzten Stand zeigt
@@ -78,6 +88,9 @@ export function useHealthOS() {
   const plan = useAutoRebalance(daily)
   // Schritte: Auto-Health-Wert (iPhone) oder manuelle Eingabe – der höhere zählt, nie weniger als vorher
   const healthSteps = health[dayKey()]?.steps ?? 0
+  const hmin = now.getHours() * 60 + now.getMinutes()
+  const healthAgeH = healthMeta?.at ? (Date.now() - healthMeta.at) / 36e5 : 0
+  const healthStale = healthMeta?.at && hmin >= 360 && hmin < 1320 && healthAgeH > 6 ? Math.floor(healthAgeH) : null // nur tagsüber melden
   const stepsTotal = Math.max(daily.steps, healthSteps)
   const stepSource = healthSteps > 0 && healthSteps >= daily.steps ? 'AUTO HEALTH' : 'MANUELL'
   const steps = Math.min(stepsTotal, plan.target)
@@ -208,6 +221,7 @@ export function useHealthOS() {
       if (!(kg > 60 && kg < 250)) return false
       setWeight(Math.round(kg * 10) / 10)
       setWeightLog((l) => ({ ...l, [today]: kg }))
+      setWeightSrc((s) => ({ ...s, auto: false }))
       return true
     },
     addSteps: (n) => patchDaily((d) => ({ steps: clamp(Math.max(d.steps, healthSteps) + n, 0, 60000) })),
@@ -253,7 +267,7 @@ export function useHealthOS() {
     weight, dose, measure, activeKcal, daily, plan, steps, blocks, tunnel, actualDeficit,
     walkKcal, tons, planTons, bf, xp, command, curfew, todaysWorkouts,
     levelUp, dismissLevelUp: () => setLevelUp(null), xpFeed, pharmaLog, days, streakN, badges, xpDay, workoutHistory: whoop.workoutHistory,
-    view, room, target, syncMode, stepSource, healthSteps, trend, model, weightLog, forecast, onTrack, walkTable, macros, mission, light, sourceLabel, dayIdx, whoopCrossfit,
+    healthStale, weightAuto: weightSrc.auto, view, room, target, syncMode, stepSource, healthSteps, trend, model, weightLog, forecast, onTrack, walkTable, macros, mission, light, sourceLabel, dayIdx, whoopCrossfit,
     actions,
   }
 }

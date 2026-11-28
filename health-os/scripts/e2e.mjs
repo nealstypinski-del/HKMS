@@ -77,6 +77,18 @@ try {
     assert.equal((await post('/api/backups/restore', { name: '../../etc/passwd' })).status, 400)
   })
 
+  await test('Health-Export: Gewicht + Schritte erscheinen live, Badge AUTO HEALTH', async () => {
+    const c = await newCtx()
+    const p = await page(c)
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const body = { data: { metrics: [{ name: 'weight_body_mass', units: 'kg', data: [{ date: `${day} 06:30:00 +0100`, qty: 126.4 }] }, { name: 'step_count', units: 'count', data: [{ date: `${day} 00:00:00 +0100`, qty: 12345 }] }] } }
+    assert.equal((await fetch(`${BASE}/api/health-export`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).status, 200)
+    await p.waitForFunction(() => document.body.innerText.includes('126,4') && document.body.innerText.includes('12.345'), null, { timeout: 6000 })
+    assert.ok((await p.locator('body').innerText()).includes('AUTO HEALTH'))
+    assert.ok((await state()).healthMeta.v.at > 0)
+    await c.close()
+  })
+
   await test('LAN-Zugriff ohne Token → 401, mit Token → 200', async (t) => {
     const ip = Object.values(networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address
     if (!ip) return console.log('    (keine LAN-Adresse, übersprungen)')

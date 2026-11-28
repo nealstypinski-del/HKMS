@@ -3,7 +3,7 @@ import { readFileSync, mkdtempSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createStore } from '../store.mjs'
-import { mergeHealth, parseHealthExport } from '../healthExport.mjs'
+import { localDayOf, mergeHealth, parseHealthExport } from '../healthExport.mjs'
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/health-export.json', import.meta.url), 'utf8'))
 
@@ -33,6 +33,27 @@ describe('Store (Last-Write-Wins)', () => {
     s.bus.on('change', (e) => seen.push(e))
     s.set('weight', 1, 1)
     expect(seen).toHaveLength(1)
+  })
+})
+
+describe('Zeitzonen & Gewicht', () => {
+  const TZ = 'Europe/Berlin'
+  it('Z/UTC wird in die Zielzone umgerechnet, Offset ≠ 0 bleibt Handy-Lokaltag', () => {
+    expect(localDayOf('2026-10-29T23:30:00Z', TZ)).toBe('2026-10-30')
+    expect(localDayOf('2026-10-29 23:30:00 +0000', TZ)).toBe('2026-10-30')
+    expect(localDayOf('2026-10-29 23:30:00 +0100', TZ)).toBe('2026-10-29')
+    expect(localDayOf('2026-10-29', TZ)).toBe('2026-10-29')
+  })
+  it('Gewicht: letzte Messung des Tages, lb → kg', () => {
+    const p = parseHealthExport(fixture, { tz: TZ })
+    expect(p['2026-10-29'].weightKg).toBe(131.2)
+    const lb = parseHealthExport({ data: { metrics: [{ name: 'weight_body_mass', units: 'lb', data: [{ date: '2026-10-29 07:00:00 +0100', qty: 290 }] }] } })
+    expect(lb['2026-10-29'].weightKg).toBe(131.5)
+  })
+  it('Merge: neuere Messung gewinnt, ältere nicht', () => {
+    const a = mergeHealth({}, { '2026-10-29': { weightKg: 131.2, weightAt: '2026-10-29 07:10:00 +0100' } }, 1)
+    const b = mergeHealth(a, { '2026-10-29': { weightKg: 140, weightAt: '2026-10-29 06:00:00 +0100' } }, 2)
+    expect(b['2026-10-29'].weightKg).toBe(131.2)
   })
 })
 

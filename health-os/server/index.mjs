@@ -139,9 +139,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === '/api/health-export' && req.method === 'POST') {
-      const parsed = parseHealthExport(await readBody(req))
+      const parsed = parseHealthExport(await readBody(req), { tz: cfg.timezone })
       const merged = mergeHealth(store.get('health')?.v, parsed)
       store.set('health', merged)
+      store.set('healthMeta', { at: Date.now() })
       const days = Object.keys(parsed)
       console.log(`[health] ${days.length} Tag(e) empfangen: ${days.map((d) => `${d}=${parsed[d].steps ?? '–'} Schritte`).join(', ')}`)
       return json(res, 200, { ok: true, days })

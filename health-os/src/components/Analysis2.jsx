@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Area, CartesianGrid, ComposedChart, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { COLORS, PHASES, PROFILE } from '../lib/constants.js'
 import { fmt, pad } from '../lib/calc.js'
-import { Glass, Bar, Btn, Field, SourceBadge, Tile } from './ui.jsx'
+import { Glass, Bar, Btn, Field, SourceBadge, StaleBadge, Tile } from './ui.jsx'
 import { KfaGauge } from './Hud.jsx'
 
 const tip = { contentStyle: { background: 'rgba(8,12,20,.95)', border: '1px solid rgba(255,255,255,.15)', borderRadius: 12, fontSize: 12 }, labelStyle: { color: '#fff' } }
@@ -39,6 +39,7 @@ export function TopBar({ os, children }) {
       <Dot c={w[1]} t={`WHOOP MCP: ${w[0]}`} />
       <span className="mono text-[11px] text-white/65">TAG {dayN} / 85</span>
       {os.syncMode === 'local' && <SourceBadge source="LOKAL" />}
+      <StaleBadge hours={os.healthStale} />
       <span className="flex items-center gap-2">
         <span className="mono text-[10px] tracking-[.12em] text-white/65">ZEIT BIS 22:00</span>
         <span className="h-2 w-24 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full" style={{ width: `${dayPct}%`, background: curfew.color, boxShadow: `0 0 8px ${curfew.color}` }} /></span>

@@ -21,7 +21,7 @@ Ohne Server arbeitet die App lokal weiter (Badge „LOKAL“) und gleicht späte
 
 ## Schritte per iPhone („Health Auto Export“)
 In der App eine **REST-API-Automation** anlegen: URL `http://<PC-IP>:8787/api/health-export`, Methode POST, Header `x-token: <Token aus dem Server-Fenster / data/token.txt>`,
-Format JSON, Metriken **Step Count** (optional Active Energy, Resting Heart Rate), Aggregation nach Tag. Die App zeigt die Schritte mit Badge „AUTO HEALTH“; Teil-Lieferungen senken den Tageswert nie.
+Format JSON, Metriken **Step Count**, **Body Mass/Weight** (wird als Gewicht übernommen), optional Active Energy, Resting Heart Rate, Aggregation nach Tag. Die App zeigt die Schritte mit Badge „AUTO HEALTH“; Teil-Lieferungen senken den Tageswert nie.
 Test ohne iPhone: `curl -X POST -H "x-token: <Token>" -H "Content-Type: application/json" --data @server/test/fixtures/health-export.json http://localhost:8787/api/health-export`
 
 ## Whoop-MCP anbinden
@@ -62,3 +62,5 @@ Das aktuelle Bild wurde per `python3 scripts/crop-hub-art.py <screenshot> public
 ## Einstellungen (⚙ in der Kopfzeile)
 Zielgewicht, Aktiv-kcal, Handy-Link mit QR-Code, Health-Export-Adresse + Token, JSON-Export/-Import, Backups wiederherstellen, Tageswerte zurücksetzen.
 Der Server sichert `data/state.json` stündlich nach `data/backups/state-<Tag>.json` (14 Tage); Import und Wiederherstellen legen vorher selbst ein Backup an.
+
+Zeitstempel mit Offset ≠ 0 (z. B. `+0100`) gelten als Handy-Lokaltag; `Z`/`+0000` wird in die Zeitzone des PCs umgerechnet (`"timezone": "Europe/Berlin"` in `whoop-mcp.config.json` überschreibt). Kommt tagsüber (06–22 Uhr) länger als 6 Std nichts, zeigt die Kopfzeile „HEALTH ⚠ SEIT n STD“.

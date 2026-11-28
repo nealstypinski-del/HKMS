@@ -12,7 +12,7 @@ export function WeightCompact({ os }) {
   const send = () => { if (actions.submitWeight(parseFloat(val.replace(',', '.')))) setTxt('') }
   const sinceStart = weight - PROFILE.startKg
   return (
-    <Glass title="Gewichtseingabe" aside={`Ziel ${fmt(os.target, 1)} kg · ${Math.abs(sinceStart) < 0.05 ? '±0,0' : (sinceStart < 0 ? '−' : '+') + fmt(Math.abs(sinceStart), 1)} kg seit Start`} accent={COLORS.magenta}>
+    <Glass title="Gewichtseingabe" source={os.weightAuto ? 'AUTO HEALTH' : undefined} aside={`Ziel ${fmt(os.target, 1)} kg · ${Math.abs(sinceStart) < 0.05 ? '±0,0' : (sinceStart < 0 ? '−' : '+') + fmt(Math.abs(sinceStart), 1)} kg seit Start`} accent={COLORS.magenta}>
       <div className="flex items-end gap-2">
         <Field label="Aktuelles Gewicht" unit="kg" value={val} onChange={setTxt} step="0.1" onKeyDown={(e) => e.key === 'Enter' && send()} />
         <button type="button" onClick={send} className="cursor-pointer rounded-xl bg-cyan px-4 py-2.5 text-sm font-bold text-black hover:brightness-110">Senden</button>
