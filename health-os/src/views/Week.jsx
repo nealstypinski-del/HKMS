@@ -52,6 +52,13 @@ export function WeekView({ os }) {
           <p className="text-[11px] text-white/60">{best ? `Bester Tag: ${DOW[best.d.getDay()]} ${best.d.getDate()}.${best.d.getMonth() + 1}. (${fmt(best.steps)} Schritte)` : 'Noch keine Tageswerte.'}{worst ? ` · Schwächster Tag: ${DOW[worst.d.getDay()]} ${worst.d.getDate()}.${worst.d.getMonth() + 1}. (${fmt(worst.steps)})` : ''}</p>
         </Glass>
         <div className="flex flex-col gap-3">
+          {os.briefing && (
+            <Glass title="Tages-Briefing" source="MODELL" aside="regelbasiert" accent={COLORS.cyan}>
+              <p className="text-sm font-semibold text-white">{os.briefing.headline}</p>
+              <ul className="flex list-disc flex-col gap-1.5 pl-4 text-xs text-white/85">{os.briefing.lines.map((t) => <li key={t}>{t}</li>)}</ul>
+              <p className="text-[11px] text-white/55">{os.briefing.note}</p>
+            </Glass>
+          )}
           <Glass title="Wochen-Check-in" source="MODELL" accent={ck}>
             <div className="rounded-xl border px-3 py-2 text-sm" style={{ borderColor: ck, color: ck }}><b>{os.forecast.check.text}</b><div className="text-xs text-white/80">{os.forecast.check.sub}</div></div>
             <ul className="flex list-disc flex-col gap-1.5 pl-4 text-xs text-white/85">{weekAdvice(week).map((t) => <li key={t}>{t}</li>)}</ul>

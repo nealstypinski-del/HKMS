@@ -127,6 +127,15 @@ try {
     await c.close()
   })
 
+  await test('Briefing: Endpunkt antwortet, Zeile unter der Befehlszeile erscheint', async () => {
+    const r = await (await fetch(`${BASE}/api/coach/briefing`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ recovery: 80 }) })).json()
+    assert.match(r.headline, /volle Last/)
+    const c = await newCtx()
+    const p = await page(c)
+    await p.getByText(/Tages-Briefing:/).waitFor({ timeout: 5000 })
+    await c.close()
+  })
+
   await test('LAN-Zugriff ohne Token → 401, mit Token → 200', async (t) => {
     const ip = Object.values(networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address
     if (!ip) return console.log('    (keine LAN-Adresse, übersprungen)')

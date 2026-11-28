@@ -10,6 +10,7 @@ import { createWhoop } from './whoop.mjs'
 import { mergeHealth, parseHealthExport } from './healthExport.mjs'
 import { backupNow, listBackups, parseImport, readBackup } from './backup.mjs'
 import QRCode from 'qrcode'
+import { buildBriefing } from '../src/lib/briefing.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(here, '..')
@@ -131,6 +132,7 @@ const server = http.createServer(async (req, res) => {
       for (const [k, v] of Object.entries(data)) store.set(k, v, Date.now())
       return json(res, 200, { ok: true, keys: Object.keys(data) })
     }
+    if (url.pathname === '/api/coach/briefing' && req.method === 'POST') return json(res, 200, buildBriefing(await readBody(req))) // hier später die Claude-API einhängen
     if (url.pathname === '/api/qr.svg') {
       const text = String(url.searchParams.get('text') || '').slice(0, 300)
       if (!text) return json(res, 400, { error: 'text fehlt' })

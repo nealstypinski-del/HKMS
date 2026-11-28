@@ -5,6 +5,7 @@ import { modeFor, useDrift, useIdle } from './hooks/useMode.js'
 import { NightScreen } from './components/NightScreen.jsx'
 import { LevelUp } from './components/LevelUp.jsx'
 import { CommandBanner, Header, McpLog } from './components/Header.jsx'
+import { useBriefing } from './hooks/useBriefing.js'
 import { useReminders } from './hooks/useReminders.js'
 import { ReminderBanner } from './components/ReminderBanner.jsx'
 import { QuickBar } from './components/QuickBar.jsx'
@@ -78,7 +79,8 @@ function AnalyseView({ os, stage }) {
 }
 
 export default function App() {
-  const os = useHealthOS()
+  const base = useHealthOS()
+  const os = { ...base, briefing: useBriefing(base) }
   const stage = useStage(os.view)
   const style = stage.on ? { zoom: stage.s, width: stage.w, height: stage.h } : undefined
   const mode = modeFor(os.now, new URLSearchParams(location.search).get('mode'))
@@ -91,7 +93,7 @@ export default function App() {
       <div className={`stage-root ${mode === 'dim' ? 'mode-dim' : mode === 'night' ? 'mode-night' : ''} mx-auto flex min-h-screen w-full flex-col gap-3 p-3 pb-28 md:pb-3 wide:min-h-0 2xl:p-4`} style={style}>
         {os.view === 'hq' ? (
           <>
-            <CommandBanner command={os.command} />
+            <CommandBanner command={os.command} briefing={os.briefing} />
             <Header os={os}>
               <MissionBar os={os} />
               <ViewSwitch view={os.view} onChange={os.actions.setView} onSettings={() => setSettings(true)} />

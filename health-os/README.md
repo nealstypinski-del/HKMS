@@ -74,3 +74,7 @@ Pro Gerät (⚙ → Erinnerungen): Banner zu Blockstarts (06:00 / 13:30 / 17:30,
 - `npm run audit -- http://localhost:8787 [overflow|text]` (Server läuft): prüft bei 390/430 px alle Ansichten auf horizontalen Überlauf, Touch-Ziele < 40 px, Text < 11 px und Kontrast < 4,5 : 1. Stand: sauber.
 - Tastatur: Pfeiltasten wechseln die Tabs, Dialoge (Einstellungen, Räume) halten den Fokus, Esc schließt und gibt den Fokus zurück; sichtbarer Fokus-Ring.
 - Royal-Blau ist zugunsten des Kontrasts etwas heller (`#2F8CFF` statt `#007AFF`). Nicht-HQ-Ansichten und Einstellungen werden erst bei Bedarf geladen (Haupt-Bundle 362 → 337 kB).
+
+## Tages-Briefing
+Unter der Befehlszeile (HQ) und in der Wochen-Ansicht: kurzer, regelbasierter Planhinweis aus Erholung, Schlaf, Abstand zum SOLL-Pfad, gestrigem Tag, Streak und fälliger Pharma-Gabe – **kein medizinischer Rat**. Ohne echte Whoop-Daten (Demo) wird keine Erholung behauptet.
+`/api/coach/briefing` (POST, kompakter Kontext als JSON) liefert dieselbe Logik; hier lässt sich später die Claude-API einhängen (`source: 'claude'`), ohne den Client zu ändern.

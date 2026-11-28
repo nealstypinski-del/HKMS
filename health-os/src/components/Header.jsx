@@ -38,13 +38,14 @@ const Dot = ({ color, label }) => (
   </span>
 )
 
-export function CommandBanner({ command }) {
+export function CommandBanner({ command, briefing }) {
   return (
     <section className="rounded-2xl border bg-black/80 px-5 py-3.5 backdrop-blur-2xl" style={{ borderColor: `${command.color}55`, boxShadow: `0 0 30px ${command.color}2e` }}>
       <p className="mono flex flex-wrap items-baseline gap-x-3 text-[15px] font-bold tracking-[.06em] sm:text-lg" style={{ color: command.color, textShadow: `0 0 12px ${command.color}77` }}>
         <span>{command.time}</span><span className="opacity-60">→</span>
         <span>{command.text}</span>
       </p>
+      {briefing && <p className="mt-1 truncate text-xs text-white/70" title={briefing.lines.join(' ')}>Tages-Briefing: {briefing.headline}</p>}
     </section>
   )
 }
