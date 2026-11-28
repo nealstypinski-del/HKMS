@@ -115,6 +115,18 @@ try {
     await c.close()
   })
 
+  await test('XP-Feed: kein Flut-Eintrag beim Abgleich, echter Zuwachs erscheint; kein falscher Level-Up', async () => {
+    const c = await newCtx()
+    const p = await page(c)
+    const feed = () => p.evaluate(() => JSON.parse(localStorage.getItem('nhos2076:xpFeed') || '[]'))
+    assert.equal((await feed()).length, 0, 'Abgleich erzeugte XP-Feed-Einträge')
+    assert.equal(await p.locator('.levelup').count(), 0, 'falscher Level-Up auf neuem Gerät')
+    await p.getByRole('button', { name: '+1.000', exact: true }).first().click()
+    await p.waitForTimeout(600)
+    assert.ok((await feed()).some((x) => x.label === 'Schritte' && x.xp >= 50), 'Schritte-XP fehlt im Feed')
+    await c.close()
+  })
+
   await test('LAN-Zugriff ohne Token → 401, mit Token → 200', async (t) => {
     const ip = Object.values(networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address
     if (!ip) return console.log('    (keine LAN-Adresse, übersprungen)')

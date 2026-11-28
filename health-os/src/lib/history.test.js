@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { badgeCounts, badgesOf, daySuccess, lastNDays, makeSnapshot, mergeWhoopHistory, streak, weekAdvice, xpByDay, xpLabel } from './history.js'
+import { badgeCounts, badgesOf, daySuccess, lastNDays, makeSnapshot, mergeWhoopHistory, streak, weekAdvice, xpByDay, xpLabel, diffLedger, levelUpCheck } from './history.js'
 
 const NOW = new Date(2026, 9, 29, 12, 0)
 const ok = { steps: 26000, kcal: 1300 }
@@ -63,5 +63,27 @@ describe('XP-Labels', () => {
     expect(xpLabel('block:2026-10-29:1')).toBe('Block erledigt')
     expect(xpLabel('wo:123')).toBe('Whoop-Workout')
     expect(xpLabel('???')).toBe('XP')
+  })
+})
+
+describe('diffLedger', () => {
+  it('liefert nur Zuwächse, bündelt Schritte-Rauschen weg', () => {
+    const items = diffLedger({ 'steps:d': 100, 'cf:d': 400 }, { 'steps:d': 120, 'cf:d': 400, 'block:d:0': 100, 'wo:1': 50 }, 7)
+    expect(items).toEqual([{ ts: 7, label: 'Block erledigt', xp: 100 }, { ts: 7, label: 'Whoop-Workout', xp: 50 }])
+    expect(diffLedger({ 'steps:d': 100 }, { 'steps:d': 160 })[0]).toMatchObject({ label: 'Schritte', xp: 60 })
+  })
+})
+
+describe('levelUpCheck', () => {
+  it('wartet bis zum Server-Abgleich (kein falscher Level-Up auf neuem Gerät)', () => {
+    expect(levelUpCheck({ level: 53, last: null, ready: false }).action).toBe('wait')
+  })
+  it('frisches Gerät oder gesunkenes Level setzt still neu', () => {
+    expect(levelUpCheck({ level: 53, last: null, ready: true })).toEqual({ action: 'init', last: 53 })
+    expect(levelUpCheck({ level: 50, last: 53, ready: true })).toEqual({ action: 'init', last: 50 })
+  })
+  it('Anstieg feiert, gleich bleibt ruhig', () => {
+    expect(levelUpCheck({ level: 54, last: 53, ready: true })).toEqual({ action: 'up', last: 54 })
+    expect(levelUpCheck({ level: 53, last: 53, ready: true }).action).toBe('none')
   })
 })

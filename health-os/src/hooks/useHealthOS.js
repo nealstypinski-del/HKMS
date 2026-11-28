@@ -6,7 +6,7 @@ import { useAutoRebalance } from './useAutoRebalance.js'
 import { useNow } from './useNow.js'
 import { useWhoop } from './useWhoop.js'
 import { workoutXp } from '../mcp/whoopClient.js'
-import { badgeCounts, makeSnapshot, mergeWhoopHistory, prune, streak as streakOf, xpByDay, xpLabel } from '../lib/history.js'
+import { badgeCounts, makeSnapshot, mergeWhoopHistory, prune, streak as streakOf, xpByDay, diffLedger, levelUpCheck } from '../lib/history.js'
 
 // Fallback, solange die Bridge nie verbunden war (wird im UI als DEMO gekennzeichnet).
 export const DEMO_WHOOP = { score: 88, hrv: 73, rhr: 58, spo2: 96, resp: 15.5 }
@@ -145,23 +145,20 @@ export function useHealthOS() {
   const [lastLevel, setLastLevel] = usePersistentState('lastLevel', null) // nur lokal (nicht synchronisiert)
   const [levelUp, setLevelUp] = useState(null)
   useEffect(() => {
-    if (syncMode === 'connecting') return // erst nach dem Server-Abgleich vergleichen (sonst falscher Level-Up auf neuen Geräten)
-    if (lastLevel == null || xp.level < lastLevel) { setLastLevel(xp.level); return }
-    if (xp.level > lastLevel) { setLevelUp({ level: xp.level, title: xp.title }); setLastLevel(xp.level) }
+    const r = levelUpCheck({ level: xp.level, last: lastLevel, ready: hydrated })
+    if (r.action === 'up') setLevelUp({ level: xp.level, title: xp.title })
+    if (r.action === 'up' || r.action === 'init') setLastLevel(r.last)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [xp.level, syncMode])
+  }, [xp.level, hydrated])
   const prevLedger = useRef(null)
-  const [xpFeed, setXpFeed] = useState([])
+  const [xpFeed, setXpFeed] = usePersistentState('xpFeed', []) // letzte 30, nur lokal
   useEffect(() => {
-    if (prevLedger.current) {
-      const items = Object.entries(ledger)
-        .map(([k, v]) => ({ k, d: v - (prevLedger.current[k] ?? 0) }))
-        .filter(({ k, d }) => d > 0 && (!k.startsWith('steps:') || d >= 50))
-        .map(({ k, d }) => ({ ts: Date.now(), label: xpLabel(k), xp: d }))
-      if (items.length) setXpFeed((f) => [...items, ...f].slice(0, 8))
-    }
+    if (!hydrated) return // sonst würde der Server-Abgleich als lauter neue XP erscheinen
+    const items = prevLedger.current ? diffLedger(prevLedger.current, ledger) : []
+    if (items.length) setXpFeed((f) => [...items, ...f].slice(0, 30))
     prevLedger.current = ledger
-  }, [ledger])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ledger, hydrated])
 
   // ── Historie: heutigen Schnappschuss schreiben, Whoop-Verlauf rückfüllen ──
   const snapshot = makeSnapshot({ daily, steps: stepsTotal, weight, sleepH, bio, blocksDone: blocks.filter((b) => b.done).length })

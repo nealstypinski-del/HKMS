@@ -56,6 +56,13 @@ export function WeekView({ os }) {
             <div className="rounded-xl border px-3 py-2 text-sm" style={{ borderColor: ck, color: ck }}><b>{os.forecast.check.text}</b><div className="text-xs text-white/80">{os.forecast.check.sub}</div></div>
             <ul className="flex list-disc flex-col gap-1.5 pl-4 text-xs text-white/85">{weekAdvice(week).map((t) => <li key={t}>{t}</li>)}</ul>
           </Glass>
+          <Glass title="XP-Feed" accent={COLORS.emerald} aside="dieses Gerät">
+            {os.xpFeed.length === 0 ? <p className="text-xs text-white/60">Noch keine Zuwächse in dieser Sitzung.</p> : (
+              <ul className="mono flex flex-col gap-1 text-xs">{os.xpFeed.slice(0, 8).map((x, i) => (
+                <li key={i} className="flex justify-between gap-2 border-t border-white/10 py-1 first:border-0"><span className="text-white/60">{new Date(x.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span><span className="flex-1 truncate text-white/85">{x.label}</span><b className="text-emerald">+{x.xp}</b></li>
+              ))}</ul>
+            )}
+          </Glass>
           <Glass title="Badges" accent={COLORS.amber} aside={`Streak ${os.streakN} Tage`}>
             <div className="grid grid-cols-2 gap-2">
               {BADGES.map((b) => <Tile key={b.id} label={b.label} value={`${os.badges[b.id]}×`} color={os.badges[b.id] ? COLORS.amber : COLORS.dim} />)}

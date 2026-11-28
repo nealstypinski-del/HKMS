@@ -117,3 +117,18 @@ export function weekAdvice(week) {
 const XP_LABELS = [['steps:', 'Schritte'], ['block:', 'Block erledigt'], ['cf:', 'CrossFit'], ['swim:', 'Swim erledigt'], ['water:', 'Wasserziel'], ['weight:', 'Gewicht eingetragen'], ['wo:', 'Whoop-Workout']]
 /** Lesbarer Name einer XP-Quelle (Ledger-Schlüssel). */
 export const xpLabel = (key) => XP_LABELS.find(([p]) => key.startsWith(p))?.[1] ?? 'XP'
+
+/** Nur Zuwächse zwischen zwei Ledger-Ständen; Schritte-XP (steps:*) erst ab +50, sonst Rauschen. */
+export function diffLedger(prev, next, ts = Date.now()) {
+  return Object.entries(next)
+    .map(([k, v]) => ({ k, d: v - (prev[k] ?? 0) }))
+    .filter(({ k, d }) => d > 0 && (!k.startsWith('steps:') || d >= 50))
+    .map(({ k, d }) => ({ ts, label: xpLabel(k), xp: d }))
+}
+
+/** Level-Up-Entscheidung: nicht vor dem Server-Abgleich (`ready`), frisches Gerät/Absturz setzt still neu, nur Anstieg feiert. */
+export function levelUpCheck({ level, last, ready }) {
+  if (!ready) return { action: 'wait', last }
+  if (last == null || level < last) return { action: 'init', last: level }
+  return level > last ? { action: 'up', last: level } : { action: 'none', last }
+}
