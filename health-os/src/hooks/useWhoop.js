@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  whoopApi, normalizeRecovery, normalizeHrvSeries, normalizeSleep, normalizeWorkouts, normalizeRecoveryHistory, normalizeSleepHistory,
+  whoopApi, normalizeRecovery, normalizeHrvSeries, normalizeSleep, normalizeWorkouts, normalizeRecoveryHistory, normalizeSleepHistory, missingRecovery,
 } from '../mcp/whoopClient.js'
 
 const EMPTY = { history: null, workoutHistory: [], test: false, status: 'connecting', error: null, recovery: null, hrv: [], sleep: [], workouts: [], syncedAt: null, log: [] }
@@ -25,7 +25,7 @@ export function useWhoop(intervalMs = 5 * 60 * 1000) {
       const next = {}
       if (rec.status === 'fulfilled') {
         next.recovery = normalizeRecovery(rec.value); next.hrv = normalizeHrvSeries(rec.value)
-        entries.push({ tag: 'whoop_get_recovery', msg: next.recovery ? `Recovery ${next.recovery.score ?? '–'} % · HRV ${Math.round(next.recovery.hrv ?? 0)} ms` : 'keine Daten', ok: true })
+        { const miss = missingRecovery(next.recovery); entries.push({ tag: 'whoop_get_recovery', msg: !next.recovery ? 'keine Daten erkannt – Format prüfen (npm run doctor)' : `Recovery ${next.recovery.score ?? '–'} % · HRV ${Math.round(next.recovery.hrv ?? 0)} ms${miss.length ? ` · Felder fehlen: ${miss.join(', ')}` : ''}`, ok: !!next.recovery && !miss.length }) }
       } else entries.push({ tag: 'whoop_get_recovery', msg: rec.reason.message, ok: false })
       if (slp.status === 'fulfilled') {
         next.sleep = normalizeSleep(slp.value)

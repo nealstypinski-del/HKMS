@@ -30,7 +30,8 @@ Der Server startet deinen bestehenden `whoop-ai-mcp` Server (stdio) und ruft `wh
 1. Auf dem Windows-PC: `powershell -ExecutionPolicy Bypass -File scripts\find-whoop-mcp.ps1`
    durchsucht Claude-Desktop-/Claude-Code-/Cursor-Configs nach einem Whoop-Eintrag und schreibt `whoop-mcp.config.json`.
 2. Oder `whoop-mcp.config.example.json` nach `whoop-mcp.config.json` kopieren und anpassen (Datei ist gitignored, enthält Secrets).
-3. **`npm run doctor`** prüft Start, Tools und Antwortformate und legt in `samples/` die *Struktur* der Antworten ab (keine Messwerte).
+3. **`npm run doctor`** prüft Start, Tools und Antwortformate, legt in `samples/` die *Struktur* der Antworten ab (keine Messwerte) und zeigt je Tool, **welche Felder die App erkennt und welche fehlen**. Die Normalisierer verstehen API-v1, flache und camelCase-Antworten sowie Liste unter einem Schlüssel; fehlen Felder, steht das im MCP-Log.
+   Zum Ausprobieren ohne Whoop: `server/test/mock-whoop.mjs` als `command`/`args` eintragen (wird als TEST gekennzeichnet).
 
 Ohne laufenden Server zeigt das UI „OFFLINE“ und den letzten Cache bzw. gekennzeichnete Demo-Werte.
 

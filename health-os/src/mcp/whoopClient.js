@@ -2,14 +2,22 @@
 // Die Normalisierer akzeptieren sowohl das WHOOP-API-v1-Format (records[].score…)
 // als auch flache Felder, weil die Tool-Ausgabe je nach whoop-ai-mcp-Version variiert.
 
+const camel = (s) => s.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase())
 const get = (o, ...paths) => {
-  for (const p of paths) {
-    const v = p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o)
+  for (const p of paths) for (const q of [p, camel(p)]) { // snake_case und camelCase
+    const v = q.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o)
     if (v !== undefined && v !== null && v !== '') return v
   }
   return undefined
 }
-const records = (raw) => (Array.isArray(raw) ? raw : raw?.records ?? raw?.data ?? raw?.items ?? (raw && typeof raw === 'object' && !raw.text ? [raw] : []))
+/** Antwort → Liste von Einträgen: Array, { records|data|items|results }, Objekt mit genau einer Liste, sonst Einzeleintrag. Reine Text-Antwort → []. */
+const records = (raw) => {
+  if (Array.isArray(raw)) return raw
+  if (!raw || typeof raw !== 'object' || (typeof raw.text === 'string' && Object.keys(raw).length === 1)) return []
+  for (const k of ['records', 'data', 'items', 'results']) if (raw[k] != null) { const r = records(raw[k]); if (r.length) return r }
+  const lists = Object.values(raw).filter(Array.isArray)
+  return lists.length === 1 ? lists[0] : [raw]
+}
 const num = (v) => (v == null || isNaN(Number(v)) ? undefined : Number(v))
 const h = (ms) => (num(ms) ?? 0) / 36e5
 
@@ -19,7 +27,7 @@ export function normalizeRecovery(raw) {
   return {
     score: num(get(r, 'score.recovery_score', 'recovery_score', 'recovery')),
     hrv: num(get(r, 'score.hrv_rmssd_milli', 'hrv_rmssd_milli', 'hrv', 'hrv_ms')),
-    rhr: num(get(r, 'score.resting_heart_rate', 'resting_heart_rate', 'rhr')),
+    rhr: num(get(r, 'score.resting_heart_rate', 'resting_heart_rate', 'resting_hr', 'rhr')),
     spo2: num(get(r, 'score.spo2_percentage', 'spo2_percentage', 'spo2')),
     skinTemp: num(get(r, 'score.skin_temp_celsius', 'skin_temp_celsius')),
     at: get(r, 'created_at', 'updated_at', 'date'),
@@ -36,7 +44,7 @@ export const normalizeRecoveryHistory = (raw) => records(raw).map((r) => ({
   date: localDay(get(r, 'created_at', 'updated_at', 'date')),
   score: num(get(r, 'score.recovery_score', 'recovery_score', 'recovery')),
   hrv: num(get(r, 'score.hrv_rmssd_milli', 'hrv_rmssd_milli', 'hrv', 'hrv_ms')),
-  rhr: num(get(r, 'score.resting_heart_rate', 'resting_heart_rate', 'rhr')),
+  rhr: num(get(r, 'score.resting_heart_rate', 'resting_heart_rate', 'resting_hr', 'rhr')),
 })).filter((r) => r.date)
 
 export function normalizeSleep(raw, keep = 7) {
@@ -91,6 +99,7 @@ async function api(path) {
   const res = await fetch(`/api/whoop/${path}`, { headers: { Accept: 'application/json' } })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`)
+  if (typeof body.text === 'string' && Object.keys(body).length === 1) throw new Error(`Antwort nicht als JSON lesbar: ${body.text.slice(0, 80)}`)
   return body
 }
 
@@ -103,3 +112,6 @@ export const whoopApi = {
   sleepHistory: (days = 90) => api(`sleep?days=${days}`),
   workoutsHistory: (days = 30) => api(`workouts?days=${days}`),
 }
+
+/** Welche erwarteten Recovery-Felder fehlen? (für Hinweise im UI und in `npm run doctor`) */
+export const missingRecovery = (rec) => ['score', 'hrv', 'rhr', 'spo2'].filter((k) => rec?.[k] == null)

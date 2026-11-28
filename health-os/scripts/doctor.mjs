@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createWhoop } from '../server/whoop.mjs'
+import { missingRecovery, normalizeRecovery, normalizeSleep, normalizeWorkouts } from '../src/mcp/whoopClient.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CONFIG = process.env.WHOOP_MCP_CONFIG || join(ROOT, 'whoop-mcp.config.json')
@@ -36,6 +37,8 @@ for (const kind of ['recovery', 'sleep', 'workouts']) {
     writeFileSync(join(ROOT, 'samples', `whoop-${kind}.shape.json`), JSON.stringify(s, null, 2))
     ok(`whoop_get_${kind}: Antwort erhalten → samples/whoop-${kind}.shape.json`)
     console.log('    ' + JSON.stringify(s).slice(0, 300))
+    const rec = kind === 'recovery' && normalizeRecovery(res)
+    console.log('    App erkennt: ' + (kind === 'recovery' ? (rec ? `${['score', 'hrv', 'rhr', 'spo2'].filter((k) => rec[k] != null).join(', ') || '–'} | fehlt: ${missingRecovery(rec).join(', ') || '–'}` : 'NICHTS – Format passt nicht') : kind === 'sleep' ? `${normalizeSleep(res).length} Nächte` : `${normalizeWorkouts(res).length} Workouts`))
   } catch (e) { failed++; bad(`whoop_get_${kind}: ${e.message}`) }
 }
 await whoop.close()
