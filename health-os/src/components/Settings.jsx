@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { COLORS } from '../lib/constants.js'
 import { fmt } from '../lib/calc.js'
+import { useDialog } from '../hooks/useDialog.js'
 import { Btn, Field, Glass } from './ui.jsx'
 
 const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j })
@@ -11,12 +12,8 @@ export function Settings({ os, rem, onClose }) {
   const [target, setTarget] = useState(String(os.target))
   const [msg, setMsg] = useState('')
   const load = () => fetch('/api/info').then((r) => (r.ok ? r.json() : Promise.reject())).then(setInfo, () => setInfo(false))
-  useEffect(() => {
-    load()
-    const esc = (e) => e.key === 'Escape' && onClose()
-    addEventListener('keydown', esc)
-    return () => removeEventListener('keydown', esc)
-  }, [onClose])
+  useEffect(() => { load() }, [])
+  const ref = useDialog(onClose)
 
   const run = async (fn, ok) => { try { await fn(); setMsg(ok); load() } catch (e) { setMsg(`Fehler: ${e.message}`) } }
   const importFile = (e) => {
@@ -28,7 +25,7 @@ export function Settings({ os, rem, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div role="dialog" aria-label="Einstellungen" className="my-4 flex w-full max-w-2xl flex-col gap-3" onClick={(e) => e.stopPropagation()}>
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Einstellungen" className="my-4 flex w-full max-w-2xl flex-col gap-3 outline-none" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="mono text-lg font-bold tracking-[.16em] text-cyan">EINSTELLUNGEN</h2>
           <Btn onClick={onClose} className="mono !text-xs">SCHLIESSEN · ESC</Btn>

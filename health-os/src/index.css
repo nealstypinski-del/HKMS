@@ -92,3 +92,6 @@ input[type='range'] { accent-color: #00f0ff; }
   button, [role='tab'], input:not([type='range']):not([type='file']):not([type='checkbox']), select { min-height: 44px; }
   button, [role='tab'] { min-width: 44px; }
 }
+
+/* ── Tastaturfokus sichtbar ── */
+:focus-visible { outline: 2px solid #00f0ff; outline-offset: 2px; }

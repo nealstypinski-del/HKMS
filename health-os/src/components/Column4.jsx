@@ -14,7 +14,7 @@ export function Retatrutide({ os, compact = false, monitoring = false }) {
         {DOSES.map((u) => (
           <Btn key={u} color={COLORS.magenta} active={dose === u} onClick={() => actions.setDose(u)} className="flex flex-col items-center leading-tight">
             <span className="mono text-sm">{u} UI</span>
-            <span className="text-[10px] font-normal opacity-75">{fmt(doseMg(u), 2)} mg{u === 50 ? ' · 0,5 ml' : ''}</span>
+            <span className="text-[11px] font-normal opacity-75">{fmt(doseMg(u), 2)} mg{u === 50 ? ' · 0,5 ml' : ''}</span>
           </Btn>
         ))}
       </div>
@@ -22,8 +22,8 @@ export function Retatrutide({ os, compact = false, monitoring = false }) {
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 6, right: 4, bottom: 0, left: -22 }}>
             <defs><linearGradient id="decay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={COLORS.magenta} stopOpacity=".5" /><stop offset="1" stopColor={COLORS.magenta} stopOpacity="0" /></linearGradient></defs>
-            <XAxis dataKey="t" type="number" domain={[0, 35]} ticks={[0, 7, 14, 21, 28, 35]} tickFormatter={(t) => `T${t}`} stroke="rgba(235,240,255,.55)" fontSize={10} tickLine={false} axisLine={false} />
-            <YAxis stroke="rgba(235,240,255,.55)" fontSize={10} tickLine={false} axisLine={false} />
+            <XAxis dataKey="t" type="number" domain={[0, 35]} ticks={[0, 7, 14, 21, 28, 35]} tickFormatter={(t) => `T${t}`} stroke="rgba(235,240,255,.55)" fontSize={11} tickLine={false} axisLine={false} />
+            <YAxis stroke="rgba(235,240,255,.55)" fontSize={11} tickLine={false} axisLine={false} />
             <Tooltip contentStyle={{ background: 'rgba(8,12,20,.95)', border: '1px solid rgba(255,255,255,.15)', borderRadius: 12, fontSize: 12 }} formatter={(v) => [`${fmt(v, 2)} mg`, 'Spiegel']} labelFormatter={(t) => `Tag ${t}`} />
             <Area type="monotone" dataKey="c" stroke={COLORS.magenta} strokeWidth={2} fill="url(#decay)" isAnimationActive={false} />
           </AreaChart>
@@ -96,7 +96,7 @@ export function Overrides({ os }) {
       </div>
       <div className="flex flex-col gap-1.5">
         <Btn color={COLORS.emerald} active={daily.voice} onClick={actions.toggleVoice} className="text-left">Mobile Work · Voice {daily.voice ? 'AN' : 'AUS'}</Btn>
-        <div className="mono flex flex-wrap gap-2 text-[10px] font-bold tracking-wide">
+        <div className="mono flex flex-wrap gap-2 text-[11px] font-bold tracking-wide">
           {(daily.voice
             ? [['VOICE-TO-TEXT: ACTIVE', COLORS.emerald], ['ANC HEADSET: CONNECTED', COLORS.cyan]]
             : [['VOICE-TO-TEXT: OFF', COLORS.dim], ['ANC HEADSET: STANDBY', COLORS.dim]]

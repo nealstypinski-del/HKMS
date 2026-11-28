@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useDialog } from '../hooks/useDialog.js'
 import { ROOMS } from '../lib/hubConfig.js'
 import { BodyScanner, WeightDeck, KfaCalculator, PhaseCard } from './Column1.jsx'
 import { Gauntlet, BlocksPanel } from './Column2.jsx'
@@ -17,18 +17,16 @@ const MODULES = {
 
 export function RoomPanel({ os }) {
   const room = ROOMS.find((r) => r.id === os.room)
+  return room ? <RoomDialog os={os} room={room} /> : null
+}
+
+function RoomDialog({ os, room }) {
   const close = os.actions.setRoom
-  useEffect(() => {
-    if (!room) return
-    const onKey = (e) => e.key === 'Escape' && close(null)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [room, close])
-  if (!room) return null
+  const ref = useDialog(() => close(null))
   const mods = MODULES[room.id]
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" onClick={() => close(null)}>
-      <div role="dialog" aria-label={room.label} className="my-4 w-full max-w-[1700px]" onClick={(e) => e.stopPropagation()}>
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={room.label} className="my-4 w-full max-w-[1700px] outline-none" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="mono text-lg font-bold tracking-[.16em]" style={{ color: room.color, textShadow: `0 0 14px ${room.color}88` }}>{room.label}</h2>
           <button type="button" onClick={() => close(null)} className="mono cursor-pointer rounded-xl border border-white/25 bg-black/50 px-3 py-1.5 text-xs font-bold tracking-wider hover:border-cyan hover:text-cyan">SCHLIESSEN · ESC</button>

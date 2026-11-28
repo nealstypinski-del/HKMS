@@ -22,7 +22,7 @@ function RoomTiles({ os }) {
   return (
     <div className="flex flex-col gap-3 md:hidden">
       <div className="mono rounded-2xl border border-amber/40 bg-black/50 px-4 py-3 text-center" style={{ boxShadow: '0 0 30px rgba(255,184,0,.25)' }}>
-        <div className="text-[10px] font-bold tracking-[.2em] text-amber">ZIEL</div>
+        <div className="text-[11px] font-bold tracking-[.2em] text-amber">ZIEL</div>
         <div className="text-2xl font-black text-white">−{fmt(m.total)} KG</div>
         <div className="text-xs text-white/65">noch {fmt(m.remaining, 1)} kg · {m.daysLeft} Tage</div>
       </div>
@@ -77,7 +77,7 @@ export function HubArt({ os }) {
             className="group absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none" style={{ left: `${r.x}%`, top: `${r.y}%` }}>
             <span className="relative flex flex-col items-center gap-0.5 rounded-lg border bg-black/70 px-2.5 py-1 backdrop-blur-sm transition-transform group-hover:scale-110 group-focus-visible:scale-110"
               style={{ borderColor: `${s.tone}aa`, boxShadow: `0 0 16px ${s.tone}66` }}>
-              <span className="mono text-[10px] font-bold tracking-[.14em]" style={{ color: r.color }}>{r.label}</span>
+              <span className="mono text-[11px] font-bold tracking-[.14em]" style={{ color: r.color }}>{r.label}</span>
               <span className="mono text-xs font-semibold text-white">{s.metric}</span>
               {!r.pill && <span className="mt-0.5 h-1 w-14 overflow-hidden rounded-full bg-white/15"><span className="block h-full rounded-full" style={{ width: `${clamp(s.pct, 0, 1) * 100}%`, background: s.tone }} /></span>}
               <span className="anim-pulse absolute -right-1 -top-1 size-2.5 rounded-full" style={{ background: s.tone, boxShadow: `0 0 10px ${s.tone}` }} />

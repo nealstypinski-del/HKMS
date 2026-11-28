@@ -33,7 +33,7 @@ export function KfaGauge({ kfa }) {
       <div className="relative h-2 rounded-full" style={{ background: 'linear-gradient(90deg,#00FF66 0%,#00FF66 25%,#FFD60A 50%,#FF9500 70%,#FF2D55 100%)' }}>
         <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-black" style={{ left: `${pos}%`, boxShadow: '0 0 8px #fff' }} />
       </div>
-      <div className="mono flex justify-between text-[10px] text-white/55"><span>10</span><span>20</span><span>30</span><span>40</span><span>50 %</span></div>
+      <div className="mono flex justify-between text-[11px] text-white/55"><span>10</span><span>20</span><span>30</span><span>40</span><span>50 %</span></div>
     </div>
   )
 }
@@ -63,7 +63,7 @@ export function NutritionHud({ os }) {
     <Glass title="Nutrition" source="MANUELL" aside={`Ziel ${fmt(PROFILE.kcalCeiling)} kcal · Protein ≥ ${PROFILE.proteinMinG} g`} accent={COLORS.amber}>
       <div className="flex items-center gap-4">
         <Ring size={104} stroke={9} segments={[{ frac: 1, fill: Math.min(1, kc / PROFILE.kcalCeiling), color: col }]}>
-          <div className="leading-tight"><div className="mono text-xl font-bold">{fmt(kc)}</div><div className="mono text-[9px] text-white/60">/ {fmt(PROFILE.kcalCeiling)} kcal</div></div>
+          <div className="leading-tight"><div className="mono text-xl font-bold">{fmt(kc)}</div><div className="mono text-[11px] text-white/60">/ {fmt(PROFILE.kcalCeiling)} kcal</div></div>
         </Ring>
         <div className="flex flex-1 flex-col gap-1.5">
           {rows.map(([l, v, g, c, op]) => (

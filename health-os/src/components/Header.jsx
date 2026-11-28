@@ -23,7 +23,7 @@ export function Header({ os, children }) {
           <div className="text-[11px] text-white/65">{now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div>
         </div>
         <div className="text-right leading-tight">
-          <div className="text-[10px] font-semibold tracking-[.14em] text-white/65">CURFEW LOCKOUT 22:00</div>
+          <div className="text-[11px] font-semibold tracking-[.14em] text-white/65">CURFEW LOCKOUT 22:00</div>
           <div className="mono text-2xl font-bold" style={{ color: curfew.color, textShadow: `0 0 14px ${curfew.color}88` }}>{curfew.label}</div>
         </div>
       </div>

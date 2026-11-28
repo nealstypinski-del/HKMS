@@ -10,12 +10,12 @@ export function XpHeader({ os }) {
     <Glass title="Operator-Level" aside={`Level ${xp.level} / 80`} accent={COLORS.emerald}>
       <div className="flex items-center gap-4">
         <Ring size={104} stroke={9} segments={[{ frac: 1, fill: xp.pct, color: COLORS.emerald }]}>
-          <div className="leading-none"><div className="mono text-3xl font-bold text-white">{xp.level}</div><div className="mt-1 text-[10px] tracking-widest text-white/65">LEVEL</div></div>
+          <div className="leading-none"><div className="mono text-3xl font-bold text-white">{xp.level}</div><div className="mt-1 text-[11px] tracking-widest text-white/65">LEVEL</div></div>
         </Ring>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <span className="mono inline-block self-start rounded-lg border border-emerald/50 bg-emerald/10 px-2.5 py-1 text-xs font-bold tracking-[.1em] text-emerald">{xp.title}</span>
           <span className="mono text-lg font-semibold">{fmt(xp.total)} <span className="text-white/50">/ {fmt(xp.cap)} XP</span></span>
-          <span className="mono flex flex-wrap gap-1.5 text-[9px] font-bold tracking-wider">
+          <span className="mono flex flex-wrap gap-1.5 text-[11px] font-bold tracking-wider">
             <span className="rounded-md border border-amber/60 bg-amber/10 px-1.5 py-0.5 text-amber">STREAK {os.streakN}</span>
             {badgesOf(os.days[dayKey(os.now)]).slice(0, 3).map((id) => <span key={id} className="rounded-md border border-white/20 px-1.5 py-0.5 text-white/75">{BADGES.find((b) => b.id === id).label}</span>)}
           </span>
@@ -81,7 +81,7 @@ export function BlockCard({ b, os }) {
     <div className="flex flex-col gap-2 rounded-xl border p-3" style={{ borderColor: tone.key === 'idle' ? 'rgba(255,255,255,.1)' : tone.color, background: tone.key === 'idle' ? 'transparent' : `${tone.color}1f` }}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-sm font-semibold text-white">{b.label} · {b.name}</span>
-        <span className="mono text-[10px] font-bold tracking-wider" style={{ color: tone.color }}>{status}</span>
+        <span className="mono text-[11px] font-bold tracking-wider" style={{ color: tone.color }}>{status}</span>
       </div>
       <span className="mono text-[11px] text-white/65">{b.time}</span>
       <Bar pct={b.frac * 100} color={b.added > 0 ? COLORS.amber : b.done ? COLORS.emerald : COLORS.cyan} h={6} />
@@ -91,7 +91,7 @@ export function BlockCard({ b, os }) {
           {b.added > 0 && !b.missed && <span className="ml-1.5 font-bold text-amber">(+{fmt(b.added)})</span>}
         </span>
       </div>
-      {b.added > 0 && !b.missed && <span className="mono self-start rounded-md border border-amber/60 bg-amber/10 px-2 py-0.5 text-[10px] font-bold text-amber">[ +{fmt(b.added)} EXTRA-SCHRITTE ANPASSUNG ]</span>}
+      {b.added > 0 && !b.missed && <span className="mono self-start rounded-md border border-amber/60 bg-amber/10 px-2 py-0.5 text-[11px] font-bold text-amber">[ +{fmt(b.added)} EXTRA-SCHRITTE ANPASSUNG ]</span>}
       {b.swim && <span className="text-[11px] text-white/75">SWIM MODULE ACTIVATED: {SWIM.minutes} MIN POOL SESSION ({SWIM.kcal} KCAL BURN / ZERO JOINT IMPACT)</span>}
       <div className="flex flex-wrap gap-2">
         {b.swim

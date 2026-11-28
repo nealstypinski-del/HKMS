@@ -43,7 +43,7 @@ export function WeekView({ os }) {
                     <td>{d.sleepH ? `${fmt(d.sleepH, 1)} h` : '–'}</td>
                     <td>{d.blocksDone != null ? `${d.blocksDone}/3` : '–'}</td>
                     <td className="text-emerald">{os.xpDay[d.date] ? `+${fmt(os.xpDay[d.date])}` : '–'}</td>
-                    <td><span className="flex flex-wrap gap-1">{badgesOf(d).map((id) => <span key={id} className="rounded border border-white/20 px-1 text-[9px] text-white/75">{BADGES.find((b) => b.id === id).label}</span>)}</span></td>
+                    <td><span className="flex flex-wrap gap-1">{badgesOf(d).map((id) => <span key={id} className="rounded border border-white/20 px-1 text-[11px] text-white/75">{BADGES.find((b) => b.id === id).label}</span>)}</span></td>
                   </tr>
                 )
               })}
@@ -60,8 +60,8 @@ export function WeekView({ os }) {
             <div className="grid grid-cols-2 gap-2">
               {BADGES.map((b) => <Tile key={b.id} label={b.label} value={`${os.badges[b.id]}×`} color={os.badges[b.id] ? COLORS.amber : COLORS.dim} />)}
             </div>
-            <div className="mono flex flex-wrap gap-2 text-[10px]">{STREAK_BADGES.map((n) => <span key={n} className="rounded-md border px-2 py-1" style={{ borderColor: os.streakN >= n ? COLORS.amber : 'rgba(255,255,255,.15)', color: os.streakN >= n ? COLORS.amber : COLORS.dim }}>{n}-Tage-Streak</span>)}</div>
-            <p className="text-[10px] text-white/45">Streak = Tage in Folge mit ≥ 80 % der Schritte (24.000) und geloggtem Intake ≤ 1.400 kcal. Der laufende Tag bricht ihn nicht.</p>
+            <div className="mono flex flex-wrap gap-2 text-[11px]">{STREAK_BADGES.map((n) => <span key={n} className="rounded-md border px-2 py-1" style={{ borderColor: os.streakN >= n ? COLORS.amber : 'rgba(255,255,255,.15)', color: os.streakN >= n ? COLORS.amber : COLORS.dim }}>{n}-Tage-Streak</span>)}</div>
+            <p className="text-[11px] text-white/60">Streak = Tage in Folge mit ≥ 80 % der Schritte (24.000) und geloggtem Intake ≤ 1.400 kcal. Der laufende Tag bricht ihn nicht.</p>
           </Glass>
         </div>
       </div>

@@ -13,7 +13,8 @@
     "server": "node server/index.mjs",
     "start:dev": "node scripts/start-dev.mjs",
     "doctor": "node scripts/doctor.mjs",
-    "e2e": "node scripts/e2e.mjs"
+    "e2e": "node scripts/e2e.mjs",
+    "audit": "node scripts/audit-ui.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",

@@ -45,5 +45,5 @@ export const DOSES = [40, 45, 50] // UI an U-100 (50 UI = 0,5 ml)
 
 export const COLORS = {
   cyan: '#00F0FF', emerald: '#00FF66', amber: '#FF9500', crimson: '#FF2D55',
-  magenta: '#E024E3', royal: '#007AFF', yellow: '#FFD60A', dim: 'rgba(235,240,255,.66)',
+  magenta: '#E024E3', royal: '#2F8CFF', yellow: '#FFD60A', dim: 'rgba(235,240,255,.66)',
 }

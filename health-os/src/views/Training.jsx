@@ -44,7 +44,7 @@ export function TrainingView({ os }) {
               <Tooltip {...tip} cursor={{ fill: 'rgba(255,255,255,.05)' }} formatter={(v) => [`${fmt(v, 1)} t`, 'Tonnage']} />
               <Bar dataKey="tons" fill={COLORS.yellow} isAnimationActive={false} />
             </BarChart></ResponsiveContainer></div>
-          <p className="text-[10px] text-white/45">Schätzung: Schritte × 0,35 kg·t je Schritt – nur als Trend für die Gelenkbelastung, keine Messung.</p>
+          <p className="text-[11px] text-white/60">Schätzung: Schritte × 0,35 kg·t je Schritt – nur als Trend für die Gelenkbelastung, keine Messung.</p>
         </Glass>
       </div>
       <Glass title="Workouts" source={os.sourceLabel} aside="Whoop · 30 Tage" accent={COLORS.cyan}>

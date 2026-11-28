@@ -99,6 +99,22 @@ try {
     await c.close()
   })
 
+  await test('Tastatur: Pfeiltasten wechseln Tabs, Einstellungen fangen den Fokus und geben ihn zurück', async () => {
+    const c = await newCtx()
+    const p = await page(c)
+    await p.getByRole('tab', { name: 'HQ' }).focus()
+    await p.keyboard.press('ArrowRight')
+    await p.waitForFunction(() => document.querySelector('[role=tab][aria-selected=true]')?.textContent === 'ANALYSE')
+    const gear = p.getByRole('button', { name: 'Einstellungen' })
+    await gear.focus(); await p.keyboard.press('Enter')
+    await p.getByRole('dialog', { name: 'Einstellungen' }).waitFor()
+    for (let i = 0; i < 40; i++) await p.keyboard.press('Tab')
+    assert.ok(await p.evaluate(() => !!document.activeElement.closest('[role=dialog]')), 'Fokus ist aus dem Dialog entwichen')
+    await p.keyboard.press('Escape')
+    await p.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Einstellungen')
+    await c.close()
+  })
+
   await test('LAN-Zugriff ohne Token → 401, mit Token → 200', async (t) => {
     const ip = Object.values(networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address
     if (!ip) return console.log('    (keine LAN-Adresse, übersprungen)')

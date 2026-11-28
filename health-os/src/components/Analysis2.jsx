@@ -7,7 +7,7 @@ import { Glass, Bar, Btn, Field, SourceBadge, StaleBadge, Tile } from './ui.jsx'
 import { KfaGauge } from './Hud.jsx'
 
 const tip = { contentStyle: { background: 'rgba(8,12,20,.95)', border: '1px solid rgba(255,255,255,.15)', borderRadius: 12, fontSize: 12 }, labelStyle: { color: '#fff' } }
-const axis = { stroke: 'rgba(235,240,255,.55)', fontSize: 10, tickLine: false, axisLine: false }
+const axis = { stroke: 'rgba(235,240,255,.55)', fontSize: 11, tickLine: false, axisLine: false }
 
 /* ── Icons ── */
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }
@@ -41,7 +41,7 @@ export function TopBar({ os, children }) {
       {os.syncMode === 'local' && <SourceBadge source="LOKAL" />}
       <StaleBadge hours={os.healthStale} />
       <span className="flex items-center gap-2">
-        <span className="mono text-[10px] tracking-[.12em] text-white/65">ZEIT BIS 22:00</span>
+        <span className="mono text-[11px] tracking-[.12em] text-white/65">ZEIT BIS 22:00</span>
         <span className="h-2 w-24 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full" style={{ width: `${dayPct}%`, background: curfew.color, boxShadow: `0 0 8px ${curfew.color}` }} /></span>
         <span className="mono text-xl font-bold" style={{ color: curfew.color, textShadow: `0 0 12px ${curfew.color}88` }}>{curfew.label}</span>
       </span>
@@ -91,7 +91,7 @@ export function BodyScanner2D({ os }) {
           {nodes.map((n) => (
             <div key={n.id} className="flex items-center gap-2.5">
               <span className="grid size-11 flex-none place-items-center rounded-full border-2" style={{ color: n.color, borderColor: n.color, background: `${n.color}1a`, boxShadow: `0 0 14px ${n.color}55` }}><Icon name={n.icon} /></span>
-              <span className="flex min-w-0 flex-col leading-tight"><b className="mono text-[11px] tracking-[.12em] text-white">{n.title}</b><span className="text-[10px] text-white/60">{n.sub}</span><span className="mono text-[11px] font-semibold" style={{ color: n.color }}>{n.metric}</span></span>
+              <span className="flex min-w-0 flex-col leading-tight"><b className="mono text-[11px] tracking-[.12em] text-white">{n.title}</b><span className="text-[11px] text-white/60">{n.sub}</span><span className="mono text-[11px] font-semibold" style={{ color: n.color }}>{n.metric}</span></span>
             </div>
           ))}
         </div>
@@ -110,7 +110,7 @@ export function BodyComposition({ os }) {
         <Tile label="Ziel" value={`${fmt(target, 1)} kg`} />
         <Tile label="Differenz" value={`−${fmt(mission.remaining, 1)} kg`} color={COLORS.emerald} />
       </div>
-      <div className="flex flex-col gap-1"><Bar pct={mission.pct * 100} color={COLORS.cyan} h={6} /><div className="mono flex justify-between text-[10px] text-white/55"><span>{fmt(mission.pct * 100, 0)} %</span><span>100 %</span></div></div>
+      <div className="flex flex-col gap-1"><Bar pct={mission.pct * 100} color={COLORS.cyan} h={6} /><div className="mono flex justify-between text-[11px] text-white/55"><span>{fmt(mission.pct * 100, 0)} %</span><span>100 %</span></div></div>
       <div className="grid grid-cols-4 gap-2">
         <Tile label="Taille" value={`${measure.waist} cm`} />
         <Tile label="KFA (geschätzt)" value={`${fmt(bf.use, 1)} %`} color={COLORS.yellow} />
@@ -127,7 +127,7 @@ export function KfaTabs({ os }) {
   const tabs = [['waist', 'Bauch (Nabel)'], ['bf', 'Körperfett (geschätzt)'], ['fat', 'Fettmasse']]
   return (
     <Glass title="KFA-Rechner" source="MODELL" accent={COLORS.yellow}>
-      <div className="grid grid-cols-3 gap-1.5">{tabs.map(([k, l]) => <Btn key={k} active={tab === k} color={COLORS.cyan} onClick={() => setTab(k)} className="!px-1 !py-1 !text-[10px]">{l}</Btn>)}</div>
+      <div className="grid grid-cols-3 gap-1.5">{tabs.map(([k, l]) => <Btn key={k} active={tab === k} color={COLORS.cyan} onClick={() => setTab(k)} className="!px-1 !py-1 !text-[11px]">{l}</Btn>)}</div>
       {tab === 'waist' && <div className="flex gap-2"><Field label="Bauchumfang" unit="cm" value={measure.waist} onChange={(v) => actions.setMeasure({ waist: parseFloat(v) || 0 })} /><Field label="Nacken" unit="cm" value={measure.neck} onChange={(v) => actions.setMeasure({ neck: parseFloat(v) || 0 })} /></div>}
       {tab === 'bf' && <div className="grid grid-cols-2 gap-2"><Tile label="Navy-Formel" value={Number.isFinite(bf.navy) ? `${fmt(bf.navy, 1)} %` : '–'} color={COLORS.cyan} /><Tile label="Deurenberg" value={`${fmt(bf.deu, 1)} %`} color={COLORS.magenta} /></div>}
       {tab === 'fat' && <div className="grid grid-cols-2 gap-2"><Tile label="Fettmasse" value={`${fmt(bf.fatKg, 1)} kg`} color={COLORS.amber} /><Tile label="Magermasse" value={`${fmt(bf.leanKg, 1)} kg`} color={COLORS.emerald} /></div>}
@@ -147,7 +147,7 @@ export function PhasePlan({ os }) {
             <i className="size-3 flex-none rounded-full" style={{ background: p.color, boxShadow: `0 0 8px ${p.color}` }} />
             <span className="flex-1 truncate text-white/85">Phase {p.n} – {p.short}</span>
             <span className="mono text-white/70">−{kg(p)} kg</span>
-            <span className="mono w-24 text-right text-[10px] text-white/50">{p.dates}</span>
+            <span className="mono w-24 text-right text-[11px] text-white/50">{p.dates}</span>
           </div>
         ))}
       </div>
@@ -177,11 +177,11 @@ export function TodayCards({ os }) {
         <div className="flex items-center gap-3">
           <span className="text-cyan"><Icon name="walk" size={30} /></span>
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="text-[10px] text-white/55">Nächster Block</div>
+            <div className="text-[11px] text-white/55">Nächster Block</div>
             <div className="text-sm font-semibold text-white">{next ? next.name : 'Alle Blöcke erledigt'}</div>
             {next && <div className="mono text-[11px] text-white/65">{next.time}</div>}
           </div>
-          {next && <span className="mono rounded-md border border-amber/60 bg-amber/10 px-2 py-0.5 text-[10px] font-bold text-amber">OFFEN</span>}
+          {next && <span className="mono rounded-md border border-amber/60 bg-amber/10 px-2 py-0.5 text-[11px] font-bold text-amber">OFFEN</span>}
         </div>
       </Glass>
     </div>
@@ -259,8 +259,8 @@ export function WeekTrend({ os }) {
   return (
     <Glass title="7-Tage-Trend" source={trend.points > 1 ? 'MANUELL' : 'DEMO'} accent={COLORS.magenta}>
       <div className="flex items-end justify-between gap-2">
-        <div><div className="mono text-3xl font-bold text-white">{fmt(weight, 1)} kg</div><div className="text-[10px] text-white/55">Ø 7 Tage {fmt(trend.avg, 1)} kg</div></div>
-        <div className="mono text-right text-sm font-bold" style={{ color: d == null ? COLORS.dim : d <= 0 ? COLORS.emerald : COLORS.amber }}>{d == null ? 'zu wenig Daten' : `${d <= 0 ? '▼ −' : '▲ +'}${fmt(Math.abs(d), 1)} kg`}<div className="text-[10px] font-normal text-white/55">vs. Wochenanfang</div></div>
+        <div><div className="mono text-3xl font-bold text-white">{fmt(weight, 1)} kg</div><div className="text-[11px] text-white/55">Ø 7 Tage {fmt(trend.avg, 1)} kg</div></div>
+        <div className="mono text-right text-sm font-bold" style={{ color: d == null ? COLORS.dim : d <= 0 ? COLORS.emerald : COLORS.amber }}>{d == null ? 'zu wenig Daten' : `${d <= 0 ? '▼ −' : '▲ +'}${fmt(Math.abs(d), 1)} kg`}<div className="text-[11px] font-normal text-white/55">vs. Wochenanfang</div></div>
       </div>
       <div className="h-14">
         <ResponsiveContainer width="100%" height="100%">
@@ -299,7 +299,7 @@ export function BlocksTable({ os }) {
           )
         })}
       </div>
-      <p className="text-[10px] text-white/45">+ 10.000 Alltagsschritte (nicht umverteilbar). S_neu = S_basis + ΔS / N_offen.</p>
+      <p className="text-[11px] text-white/60">+ 10.000 Alltagsschritte (nicht umverteilbar). S_neu = S_basis + ΔS / N_offen.</p>
     </Glass>
   )
 }

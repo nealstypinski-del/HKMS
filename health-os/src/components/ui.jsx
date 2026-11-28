@@ -3,12 +3,13 @@ import { COLORS } from '../lib/constants.js'
 export function Glass({ title, aside, source, accent = COLORS.cyan, children, className = '' }) {
   return (
     <section
+      aria-label={title}
       className={`flex min-w-0 flex-col gap-3.5 rounded-2xl border border-white/10 bg-slate-900/60 p-4 wide:gap-2.5 wide:p-3 shadow-[0_20px_50px_rgba(0,0,0,.4),inset_0_1px_0_rgba(255,255,255,.1)] backdrop-blur-2xl transition-shadow hover:shadow-[0_20px_50px_rgba(0,0,0,.4),0_0_30px_var(--glow)] ${className}`}
       style={{ borderTop: `2px solid ${accent}80`, '--glow': `${accent}24` }}
     >
       {title && (
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="mono text-[13px] font-bold uppercase tracking-[.14em]" style={{ color: accent }}>{title}</h2>
+          <h2 className="mono text-[13px] font-bold uppercase tracking-[.14em]" style={{ color: accent === COLORS.royal ? '#4DA3FF' : accent }}>{title}</h2>
           <span className="flex items-center gap-2">
             {source && <SourceBadge source={source} />}
             {aside && <span className="text-xs font-medium text-white/65">{aside}</span>}
@@ -90,8 +91,8 @@ export const Tile = ({ label, value, color = '#fff' }) => (
 )
 
 const SRC = { 'LIVE · MCP': '#00FF66', 'TEST-MCP': '#FFD60A', CACHE: '#FF9500', DEMO: '#FF9500', MODELL: '#00F0FF', MANUELL: '#E024E3', 'AUTO HEALTH': '#00FF66', LOKAL: '#FF9500', GESCHÄTZT: '#FFD60A' }
-export const StaleBadge = ({ hours }) => hours == null ? null : <span className="mono rounded-md border border-amber/60 bg-amber/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-amber" title="Health Auto Export hat länger nichts geliefert – iPhone/App prüfen">HEALTH ⚠ SEIT {hours} STD</span>
+export const StaleBadge = ({ hours }) => hours == null ? null : <span className="mono rounded-md border border-amber/60 bg-amber/10 px-1.5 py-0.5 text-[11px] font-bold tracking-wider text-amber" title="Health Auto Export hat länger nichts geliefert – iPhone/App prüfen">HEALTH ⚠ SEIT {hours} STD</span>
 export function SourceBadge({ source }) {
   const c = SRC[source] ?? '#fff'
-  return <span className="mono rounded-md border px-1.5 py-0.5 text-[9px] font-bold tracking-wider" style={{ color: c, borderColor: `${c}66`, background: `${c}14` }}>{source}</span>
+  return <span className="mono rounded-md border px-1.5 py-0.5 text-[11px] font-bold tracking-wider" style={{ color: c, borderColor: `${c}66`, background: `${c}14` }}>{source}</span>
 }

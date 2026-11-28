@@ -69,3 +69,8 @@ Zeitstempel mit Offset ≠ 0 (z. B. `+0100`) gelten als Handy-Lokaltag; `Z`/`+00
 ## Erinnerungen
 Pro Gerät (⚙ → Erinnerungen): Banner zu Blockstarts (06:00 / 13:30 / 17:30, nur wenn offen), Wasser-Takt (alle 90 Min, wenn hinter dem Soll-Pfad), Curfew 21:30 und fälliger Pharma-Gabe (aus deinem Protokoll, 08:00). Optional Signalton und Sprachansage; nachts/gedimmt stumm.
 **Browser-Benachrichtigungen** erlauben Browser nur über `localhost` oder HTTPS – auf dem Handy per `http://<PC-IP>` geht daher nur Banner/Ton/Sprache.
+
+## Qualität & Barrierefreiheit
+- `npm run audit -- http://localhost:8787 [overflow|text]` (Server läuft): prüft bei 390/430 px alle Ansichten auf horizontalen Überlauf, Touch-Ziele < 40 px, Text < 11 px und Kontrast < 4,5 : 1. Stand: sauber.
+- Tastatur: Pfeiltasten wechseln die Tabs, Dialoge (Einstellungen, Räume) halten den Fokus, Esc schließt und gibt den Fokus zurück; sichtbarer Fokus-Ring.
+- Royal-Blau ist zugunsten des Kontrasts etwas heller (`#2F8CFF` statt `#007AFF`). Nicht-HQ-Ansichten und Einstellungen werden erst bei Bedarf geladen (Haupt-Bundle 362 → 337 kB).

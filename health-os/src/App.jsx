@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useHealthOS } from './hooks/useHealthOS.js'
 import { useStage } from './hooks/useStage.js'
 import { modeFor, useDrift, useIdle } from './hooks/useMode.js'
@@ -8,7 +8,6 @@ import { CommandBanner, Header, McpLog } from './components/Header.jsx'
 import { useReminders } from './hooks/useReminders.js'
 import { ReminderBanner } from './components/ReminderBanner.jsx'
 import { QuickBar } from './components/QuickBar.jsx'
-import { Settings } from './components/Settings.jsx'
 import { ViewSwitch } from './components/ViewSwitch.jsx'
 import { Hub, HubArt } from './components/Hub.jsx'
 import { RoomPanel } from './components/RoomPanel.jsx'
@@ -18,11 +17,14 @@ import { WhoopWidget, NetTunnel, SleepChart } from './components/Column3.jsx'
 import { Retatrutide, Nutrition, Overrides } from './components/Column4.jsx'
 import { Hypnogram, MissionBar, TodayOnTrack, WalkCalc } from './components/Analysis.jsx'
 import { KfaCompact, NutritionHud, WeightCompact } from './components/Hud.jsx'
-import { HistoryView } from './views/History.jsx'
-import { WeekView } from './views/Week.jsx'
-import { PharmaView } from './views/Pharma.jsx'
-import { TrainingView } from './views/Training.jsx'
 import { BlocksTable, BodyComposition, BodyScanner2D, ForecastPanel, KfaTabs, MissionPanel, PhasePlan, TodayCards, TopBar, WeekTrend } from './components/Analysis2.jsx'
+
+const lazyNamed = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })))
+const HistoryView = lazyNamed(() => import('./views/History.jsx'), 'HistoryView')
+const WeekView = lazyNamed(() => import('./views/Week.jsx'), 'WeekView')
+const PharmaView = lazyNamed(() => import('./views/Pharma.jsx'), 'PharmaView')
+const TrainingView = lazyNamed(() => import('./views/Training.jsx'), 'TrainingView')
+const Settings = lazyNamed(() => import('./components/Settings.jsx'), 'Settings')
 
 const Col = ({ children, className = '' }) => (
   <div className={`flex min-h-0 min-w-0 flex-col gap-3 wide:overflow-hidden ${className}`}>{children}</div>
@@ -98,17 +100,19 @@ export default function App() {
         ) : (
           <TopBar os={os}><ViewSwitch view={os.view} onChange={os.actions.setView} onSettings={() => setSettings(true)} /></TopBar>
         )}
+        <Suspense fallback={null}>
         {os.view === 'hq' ? <HqView os={os} stage={stage} />
           : os.view === 'history' ? <HistoryView os={os} />
           : os.view === 'week' ? <WeekView os={os} />
           : os.view === 'pharma' ? <PharmaView os={os} />
           : os.view === 'training' ? <TrainingView os={os} />
           : <AnalyseView os={os} stage={stage} />}
+        </Suspense>
         {!stage.on && <div className="no-print"><McpLog whoop={os.whoop} os={os} /></div>}
         <RoomPanel os={os} />
         <QuickBar os={os} />
         <ReminderBanner items={rem.banners} onDismiss={rem.dismiss} />
-        {settings && <Settings os={os} rem={rem} onClose={() => setSettings(false)} />}
+        {settings && <Suspense fallback={null}><Settings os={os} rem={rem} onClose={() => setSettings(false)} /></Suspense>}
         {mode === 'night' && <NightScreen os={os} />}
         <LevelUp info={os.levelUp} onDone={os.dismissLevelUp} />
       </div>

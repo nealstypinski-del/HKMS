@@ -25,7 +25,7 @@ export function MealForm({ actions, daily }) {
         <Btn disabled className="!py-1.5 !text-xs opacity-50" title="Foto-Analyse folgt mit der KI-Anbindung">Nährwert-Scan · bald</Btn>
         <Btn disabled className="!py-1.5 !text-xs opacity-50" title="KI-Tagesplan folgt mit der KI-Anbindung">Tagesplan (KI) · bald</Btn>
       </div>
-      {daily.meals.length > 0 && <p className="mono truncate text-[10px] text-white/55">Zuletzt: {daily.meals.at(-1).name} · {fmt(daily.meals.at(-1).kcal)} kcal</p>}
+      {daily.meals.length > 0 && <p className="mono truncate text-[11px] text-white/55">Zuletzt: {daily.meals.at(-1).name} · {fmt(daily.meals.at(-1).kcal)} kcal</p>}
     </form>
   )
 }

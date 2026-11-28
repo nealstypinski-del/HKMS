@@ -34,7 +34,7 @@ export function PharmaView({ os }) {
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Notiz (optional, z. B. Stelle, Befinden)" maxLength={120} className="rounded-xl border border-white/15 bg-black/30 px-2.5 py-1.5 text-xs outline-none focus:border-cyan" />
             <Btn type="submit" color={COLORS.emerald} active>Gabe speichern</Btn>
           </form>
-          <p className="text-[10px] text-white/45">Reine Erfassung deiner eigenen Einträge. Keine Dosierungsanweisung, kein medizinischer Rat – Fragen zu Dosis und Verträglichkeit gehören zu deiner Ärztin / deinem Arzt.</p>
+          <p className="text-[11px] text-white/60">Reine Erfassung deiner eigenen Einträge. Keine Dosierungsanweisung, kein medizinischer Rat – Fragen zu Dosis und Verträglichkeit gehören zu deiner Ärztin / deinem Arzt.</p>
         </Glass>
         <Glass title="Nächster Termin" source="MODELL" accent={dueColor}>
           {due ? (
@@ -58,14 +58,14 @@ export function PharmaView({ os }) {
               <ReferenceLine x={curve.find((p) => p.date === dayKey(now))?.label} stroke={COLORS.amber} />
               <Area dataKey="c" stroke={COLORS.magenta} strokeWidth={2} fill="url(#phg)" isAnimationActive={false} />
             </AreaChart></ResponsiveContainer></div>
-          <p className="text-[10px] text-white/45">Illustratives Modell (exponentieller Abbau, Überlagerung der eingetragenen Gaben) – keine Messung. Cyan = Gabe, Amber = heute.</p>
+          <p className="text-[11px] text-white/60">Illustratives Modell (exponentieller Abbau, Überlagerung der eingetragenen Gaben) – keine Messung. Cyan = Gabe, Amber = heute.</p>
         </Glass>
         <Glass title="Protokoll" source="MANUELL" accent={COLORS.cyan}>
           {pharmaLog.length === 0 ? <Empty>Noch keine Einträge.</Empty> : (
             <table className="mono w-full text-xs">
               <thead><tr className="text-left text-white/55"><th className="pb-1 font-medium">Datum</th><th className="font-medium">Dosis</th><th className="font-medium">Menge</th><th className="font-medium">Notiz</th><th /></tr></thead>
               <tbody>{[...pharmaLog].reverse().map((e) => (
-                <tr key={e.id} className="border-t border-white/10"><td className="py-1.5">{e.date.split('-').reverse().join('.')}</td><td>{e.ui} UI</td><td>{fmt(doseMg(e.ui), 2)} mg</td><td className="max-w-56 truncate text-white/70">{e.note || '–'}</td><td className="text-right"><Btn color={COLORS.crimson} onClick={() => actions.removeInjection(e.id)} className="!px-2 !py-0.5 !text-[10px]">Löschen</Btn></td></tr>
+                <tr key={e.id} className="border-t border-white/10"><td className="py-1.5">{e.date.split('-').reverse().join('.')}</td><td>{e.ui} UI</td><td>{fmt(doseMg(e.ui), 2)} mg</td><td className="max-w-56 truncate text-white/70">{e.note || '–'}</td><td className="text-right"><Btn color={COLORS.crimson} onClick={() => actions.removeInjection(e.id)} className="!px-2 !py-0.5 !text-[11px]">Löschen</Btn></td></tr>
               ))}</tbody>
             </table>
           )}

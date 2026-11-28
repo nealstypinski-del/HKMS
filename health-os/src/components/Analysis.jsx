@@ -18,7 +18,7 @@ export function MissionBar({ os }) {
       </div>
       {[[`${m.lost < 0.05 ? '' : '−'}${fmt(Math.max(0, m.lost), 1)} kg`, 'VERLOREN', COLORS.emerald], [`${fmt(m.remaining, 1)} kg`, 'VERBLEIBEND', COLORS.cyan], [`${m.daysLeft} Tage`, 'BIS SILVESTER', COLORS.amber]].map(([v, l, c]) => (
         <div key={l} className="rounded-xl border border-white/10 bg-black/40 px-3 py-1.5 text-center leading-tight">
-          <div className="mono text-sm font-bold" style={{ color: c }}>{v}</div><div className="text-[9px] tracking-[.14em] text-white/55">{l}</div>
+          <div className="mono text-sm font-bold" style={{ color: c }}>{v}</div><div className="text-[11px] tracking-[.14em] text-white/55">{l}</div>
         </div>
       ))}
     </div>
@@ -42,7 +42,7 @@ export function TodayOnTrack({ os }) {
           </div>
         </div>
         <div className="rounded-2xl border px-4 py-3 text-center" style={{ borderColor: color, boxShadow: `0 0 20px ${color}33` }}>
-          <div className="text-[10px] tracking-[.14em] text-white/65">MODELLZIEL</div>
+          <div className="text-[11px] tracking-[.14em] text-white/65">MODELLZIEL</div>
           <div className="mono text-2xl font-bold" style={{ color }}>≈ {fmt(t.goal)} kcal</div>
           <div className="text-[11px] text-white/65">Tagesdefizit · {fmt(Math.min(150, t.pct * 100), 0)} % erreicht</div>
         </div>
@@ -75,7 +75,7 @@ export function Forecast({ os }) {
         <span className="flex items-center gap-3 text-[11px] text-white/75"><i className="h-0.5 w-5" style={{ background: COLORS.cyan }} />IST (Projektion bei aktuellem Defizit)<i className="h-0.5 w-5 border-t-2 border-dashed" style={{ borderColor: COLORS.magenta }} />SOLL</span>
         <span className="rounded-xl border px-3 py-1.5 text-xs" style={{ borderColor: ck, color: ck }}><b>Wochen-Check-in: {forecast.check.text}</b> · {forecast.check.sub}</span>
       </div>
-      <p className="text-[10px] text-white/40">Statisches Rechenmodell (7.000 kcal/kg); realer Verlauf variiert durch Stoffwechselanpassung, Wasser und Messung. Kein Garant.</p>
+      <p className="text-[11px] text-white/60">Statisches Rechenmodell (7.000 kcal/kg); realer Verlauf variiert durch Stoffwechselanpassung, Wasser und Messung. Kein Garant.</p>
     </Glass>
   )
 }
@@ -91,7 +91,7 @@ export function WalkCalc({ os, rows = 5 }) {
           ))}
         </tbody>
       </table>
-      <p className="text-[10px] text-white/40">Annahme: 107 Schritte/Min · Aktiv-kcal ({fmt(os.activeKcal)}) / 30.000 Schritte · nicht gemessen.</p>
+      <p className="text-[11px] text-white/60">Annahme: 107 Schritte/Min · Aktiv-kcal ({fmt(os.activeKcal)}) / 30.000 Schritte · nicht gemessen.</p>
     </Glass>
   )
 }
@@ -117,11 +117,11 @@ export function Hypnogram({ os }) {
           return el
         })}
       </svg>
-      <div className="mono flex justify-between text-[10px] text-white/50">{[0, 0.25, 0.5, 0.75, 1].map((f) => <span key={f}>{hm(new Date(start.getTime() + f * total * 36e5))}</span>)}</div>
+      <div className="mono flex justify-between text-[11px] text-white/50">{[0, 0.25, 0.5, 0.75, 1].map((f) => <span key={f}>{hm(new Date(start.getTime() + f * total * 36e5))}</span>)}</div>
       <div className="flex flex-wrap gap-4 text-[11px] text-white/75">
         {[['Tief', 'deep'], ['REM', 'rem'], ['Leicht', 'light']].map(([l, k]) => <span key={l} className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm" style={{ background: STAGE[l] }} />{l} ({share(k)} %)</span>)}
       </div>
-      <p className="text-[10px] text-white/40">Verlauf aus den Whoop-Phasensummen modelliert (typische 5 Zyklen) – keine gemessene Zeitreihe.</p>
+      <p className="text-[11px] text-white/60">Verlauf aus den Whoop-Phasensummen modelliert (typische 5 Zyklen) – keine gemessene Zeitreihe.</p>
     </Glass>
   )
 }
@@ -136,7 +136,7 @@ export function Macros({ os }) {
     <Glass title="Makros" source="MANUELL" aside={`Limit ${fmt(PROFILE.kcalCeiling)} kcal`} accent={COLORS.magenta}>
       <div className="flex items-center gap-4">
         <Ring size={118} stroke={10} segments={[{ frac: 1, fill: Math.min(1, kc / PROFILE.kcalCeiling), color: col }]}>
-          <div className="leading-tight"><div className="mono text-2xl font-bold">{fmt(kc)}</div><div className="mono text-[10px] text-white/60">/ {fmt(PROFILE.kcalCeiling)} kcal</div></div>
+          <div className="leading-tight"><div className="mono text-2xl font-bold">{fmt(kc)}</div><div className="mono text-[11px] text-white/60">/ {fmt(PROFILE.kcalCeiling)} kcal</div></div>
         </Ring>
         <div className="flex flex-1 flex-col gap-2">
           {rows.map(([l, v, g, c, op]) => (

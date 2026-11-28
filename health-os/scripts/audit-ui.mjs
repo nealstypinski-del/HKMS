@@ -16,8 +16,11 @@ for (const [w, h] of WIDTHS) for (const view of VIEWS) {
   await p.goto(`${BASE}/?t=12:20`); await p.waitForTimeout(2200)
   const r = await p.evaluate(([W, what]) => {
     const out = { over: [], touch: [], small: [], contrast: [] }
-    const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
-    const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; const m = c.match(/[\d.]+/g); if (m && (m[3] === undefined || +m[3] > 0.5)) return c } return 'rgb(4,6,10)' }
+    const cv = document.createElement('canvas'); cv.width = cv.height = 1
+    const cx = cv.getContext('2d', { willReadFrequently: true })
+    const rgba = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return [...cx.getImageData(0, 0, 1, 1).data] } // beliebiges CSS-Farbformat → [r,g,b,a]
+    const lum = ([r, g, b]) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b) }
+    const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 128) return c } return [4, 6, 10, 255] }
     for (const el of document.querySelectorAll('body *')) {
       const cs = getComputedStyle(el), b = el.getBoundingClientRect()
       if (cs.display === 'none' || cs.visibility === 'hidden' || b.width === 0) continue
@@ -27,10 +30,10 @@ for (const [w, h] of WIDTHS) for (const view of VIEWS) {
       if (txt && !el.closest('svg')) {
         const fs = parseFloat(cs.fontSize)
         if (fs < 11) out.small.push(`${fs}px "${el.textContent.trim().slice(0, 24)}"`)
-        const fg = cs.color.match(/[\d.]+/g), a = fg[3] === undefined ? 1 : +fg[3]
-        const bg = lum(bgOf(el)), f = lum(cs.color)
-        const l1 = Math.max(f, bg) * a + Math.max(f, bg) * (1 - a) * 0 , ratio = (Math.max(f, bg) + 0.05) / (Math.min(f, bg) + 0.05)
-        if (ratio < 4.5 && a > 0.2) out.contrast.push(`${ratio.toFixed(1)} "${el.textContent.trim().slice(0, 24)}"`)
+        const bgc = bgOf(el), fc = rgba(cs.color), al = fc[3] / 255
+        const mix = [0, 1, 2].map((i) => fc[i] * al + bgc[i] * (1 - al)) // Vordergrund mit Transparenz über den Hintergrund
+        const L1 = lum(mix), L2 = lum(bgc), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05)
+        if (ratio < 4.5 && fc[3] > 40) out.contrast.push(`${ratio.toFixed(1)} "${el.textContent.trim().slice(0, 24)}"`)
       }
     }
     return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...new Set(v)]]))

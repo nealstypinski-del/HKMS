@@ -39,9 +39,9 @@ export function BodyScanner({ os, compact = false }) {
           </g>
           <ellipse cx="100" cy="60" rx="12" ry="3.2" fill="none" stroke="#E024E3" strokeWidth="1.8" />
           <ellipse cx="100" cy="168" rx="49" ry="9" fill="none" stroke="#FF9500" strokeWidth="1.8" strokeDasharray="5 3" />
-          <foreignObject x="-70" y="38" width="68" height="36"><div className="mono text-right leading-tight"><div className="text-[10px] text-white/70">NACKEN</div><div className="text-[13px] font-bold text-magenta">{os.measure.neck} cm</div></div></foreignObject>
-          <foreignObject x="-70" y="146" width="68" height="36"><div className="mono text-right leading-tight"><div className="text-[10px] text-white/70">BAUCH</div><div className="text-[13px] font-bold text-amber">{os.measure.waist} cm</div></div></foreignObject>
-          <foreignObject x="194" y="142" width="76" height="60"><div className="mono leading-tight"><div className="text-[10px] text-white/70">KFA NAVY</div><div className="text-[15px] font-bold text-cyan">{Number.isFinite(os.bf.navy) ? fmt(os.bf.navy, 1) : '–'} %</div><div className="mt-1 text-[9px] text-white/70">FETT {fmt(os.bf.fatKg, 1)} kg<br />MAGER {fmt(os.bf.leanKg, 1)} kg</div></div></foreignObject>
+          <foreignObject x="-70" y="38" width="68" height="36"><div className="mono text-right leading-tight"><div className="text-[11px] text-white/70">NACKEN</div><div className="text-[13px] font-bold text-magenta">{os.measure.neck} cm</div></div></foreignObject>
+          <foreignObject x="-70" y="146" width="68" height="36"><div className="mono text-right leading-tight"><div className="text-[11px] text-white/70">BAUCH</div><div className="text-[13px] font-bold text-amber">{os.measure.waist} cm</div></div></foreignObject>
+          <foreignObject x="194" y="142" width="76" height="60"><div className="mono leading-tight"><div className="text-[11px] text-white/70">KFA NAVY</div><div className="text-[15px] font-bold text-cyan">{Number.isFinite(os.bf.navy) ? fmt(os.bf.navy, 1) : '–'} %</div><div className="mt-1 text-[11px] text-white/70">FETT {fmt(os.bf.fatKg, 1)} kg<br />MAGER {fmt(os.bf.leanKg, 1)} kg</div></div></foreignObject>
           <g className="anim-scan"><rect x="14" y="-26" width="172" height="26" fill="url(#scanG)" /><rect x="14" y="-1" width="172" height="2" rx="1" fill="#00F0FF" style={{ filter: 'drop-shadow(0 0 6px #00F0FF)' }} /></g>
           {nodes.flatMap((n) => n.pins.map(([x, y], k) => (
             <g key={n.id + k} onClick={() => setHot(n.id)} style={{ cursor: 'pointer' }}>
@@ -115,7 +115,7 @@ export function KfaCalculator({ os }) {
       <div className="mono grid grid-cols-[1fr_auto_auto] gap-x-3 text-[11px] text-white/65">
         {MS.map(([n, kg, k]) => <FragRow key={n} cells={[n, `${fmt(kg, 1)} kg`, `${fmt(k, 1)} %*`]} />)}
       </div>
-      <p className="text-[10px] text-white/40">* Richtwert (Deurenberg) am jeweiligen Meilenstein.</p>
+      <p className="text-[11px] text-white/60">* Richtwert (Deurenberg) am jeweiligen Meilenstein.</p>
     </Glass>
   )
 }
@@ -136,9 +136,9 @@ export function PhaseCard({ os }) {
           const pc = phaseProgress(weight, p)
           return (
             <div key={p.n} className="flex min-w-0 flex-col gap-1.5 rounded-xl border p-2" style={{ flex: p.from - p.to, background: i === idx ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.03)', borderColor: i === idx ? p.color : 'rgba(255,255,255,.08)' }}>
-              <span className="mono text-[10px] font-bold" style={{ color: p.color }}>{p.n === 4 ? 'FINAL' : `PHASE ${p.n}`}</span>
+              <span className="mono text-[11px] font-bold" style={{ color: p.color }}>{p.n === 4 ? 'FINAL' : `PHASE ${p.n}`}</span>
               <Bar pct={pc * 100} color={p.color} h={6} />
-              <span className="mono text-[10px] text-white/65">{p.from}→{p.to}</span>
+              <span className="mono text-[11px] text-white/65">{p.from}→{p.to}</span>
             </div>
           )
         })}

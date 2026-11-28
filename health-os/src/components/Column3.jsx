@@ -16,7 +16,7 @@ export function WhoopWidget({ os, compact = false }) {
       <div className="flex flex-wrap items-center gap-5">
         <div className="relative">
           <Ring size={compact ? 118 : 150} stroke={compact ? 9 : 11} segments={[{ frac: 1, fill: rd / 100, color: rdColor }]}>
-            <div className="leading-none"><div className="mono text-3xl font-bold" style={{ color: rdColor }}>{Math.round(rd)}%</div><div className="mt-1 text-[10px] tracking-widest text-white/65">ERHOLUNG</div></div>
+            <div className="leading-none"><div className="mono text-3xl font-bold" style={{ color: rdColor }}>{Math.round(rd)}%</div><div className="mt-1 text-[11px] tracking-widest text-white/65">ERHOLUNG</div></div>
           </Ring>
         </div>
         <div className="flex min-w-[150px] flex-1 flex-col gap-2 text-xs">
